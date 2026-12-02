@@ -570,7 +570,29 @@
      de como o portal exibiria um reflexo. Ver ADR-0010 §Encaminhamento.
    - [ ] Maturar ADR-0010 com o parceiro do LexCorpus antes de qualquer código.
 
+** TODO [#A] ADR-0016: a verticalização do edital mora no LexLearn :ALINHAR_LexCorpus:ALINHAR_LexLearn:
+   PROPOSTO em 01/12.
+   docs/architecture/decisions/ADR-0016-verticalizacao-do-edital-no-lexlearn.md
+   A PoC A (item abaixo) e o §1 do ADR-0013_LL descreviam o MESMO parser. Fica
+   um só, no LexLearn. O LexStudy continua módulo do LexPubli e só EXIBE.
+   Embeddings, plano e redator (se houver) ficam no LexLearn. O LexCorpus só
+   transporta (B-triangulada do ADR-0010). O LexPubli não roda modelo nenhum.
+   Recusado em 01/12, para não reabrir: LexStudy como ponte própria entre o
+   LexPubli e o LexLearn. A ponte já é o LexCorpus.
+   - [ ] DECIDIR a D5 (dono do produto): curadoria manual provisória (o
+         Administrador exporta o JSON, o curador importa pelo painel), só para
+         os concursos da D9 do ADR-0015. A decisão de 02/11 a admite? Sem ela,
+         a vitrine espera o ADR-0010 e a D7 do ADR-0015 perde o efeito.
+   - [ ] Aceite
+   - [ ] Depois do aceite: nota de revisão no ADR-0011 D3 e no ADR-0015 D6.2;
+         tirar o item da PoC A; subir a prioridade do ADR-0010
+   - [ ] Se a D5 for aceita: item "Importar edital estruturado (provisório)",
+         com conferência no painel
+   - [ ] Revisar o ARQUITETURA-DA-SUITE.md (§9) se a D4 ou a D5 forem aceitas
+
 ** TODO [#B] LexStudy — PoC A: verticalização de edital
+   SUSPENSA pelo ADR-0016 (proposto em 01/12): o parser passa a ser o do
+   ADR-0013_LL §1, no LexLearn. Não começar até o ADR-0016 ser decidido.
    ADR-0011 D3 (aceito em 11/11). O LexStudy é MÓDULO do LexPubli, não 4ª
    aplicação (D1). Do levantamento inteiro, só esta PoC entrou na fila. A
    PoC B (planejamento, ciclos, calendário) ficou fora.
