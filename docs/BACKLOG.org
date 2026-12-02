@@ -413,6 +413,29 @@
    - [ ] Criar os canais (WhatsApp e Telegram) antes de pôr os links
    - [ ] Decidir quem faz o contato individual pelo WhatsApp antes de ligar
          o campo de telefone (D10)
+   Ordem combinada em 02/12 para os canais e o marketing (não construir o
+   que já existe pronto; "módulo de marketing" é CRM/automação, não ERP):
+   - [ ] 1. AGORA, sem código: chip próprio do projeto com o app WhatsApp
+         Business (gratuito), canal do WhatsApp, canal do Telegram, e a
+         captura de e-mail desta spec. Nada de API não oficial (Baileys,
+         Evolution API, whatsapp-web.js): viola os termos e arrisca o
+         banimento do número
+   - [ ] 2. QUANDO HOUVER CAMPANHA DE E-MAIL: listmonk (Go, binário único,
+         PostgreSQL, AGPL v3; opt-in, descadastro e retornos prontos). É
+         serviço novo na suíte: exige ADR e revisão do
+         ARQUITETURA-DA-SUITE.md (em que VM roda, como o LexPubli entrega os
+         inscritos a ele) e auditoria de licença
+   - [ ] 3. QUANDO HOUVER VOLUME DE CONVERSA NO WHATSAPP: API oficial da
+         Meta (empresa verificada, modelos aprovados, cobrança por mensagem;
+         marketing no Brasil ~R$0,38 em 2026) com o Chatwoot (MIT, caixa
+         única para WhatsApp e Telegram; Rails, Redis e Sidekiq)
+   - Postagem automática no canal do Telegram (ex.: boletim da SPEC-0004):
+     API de bots do Telegram, gratuita
+   - Leads NÃO migram para o LexLearn quando ele abrir cadastro: o e-mail de
+     lançamento leva um link e a pessoa se cadastra lá, com consentimento
+     novo. Os bancos continuam sem se falar
+   - Se for preciso uma lista geral de promoções, sem concurso: tabela
+     `Contato` acima do `Interesse` (ajuste da spec, não decisão nova)
 ** FEITO [#A] Esqueleto do repositório e da stack de dev
    CLOSED: 2026-10-12 (feito junto com o spike)
    - [ ] projeto da plataforma escolhida + pytest
