@@ -420,6 +420,15 @@
          captura de e-mail desta spec. Nada de API não oficial (Baileys,
          Evolution API, whatsapp-web.js): viola os termos e arrisca o
          banimento do número
+     - [X] Chip comprado (02/12): Vivo pré-pago, linha no CPF do Othon
+     - [ ] Ativar com DDD 79 (Sergipe), de lá mesmo, onde ele passa 4 dias
+           por semana; receber o SMS de verificação do WhatsApp
+     - [ ] Recarga periódica (linha pré-paga sem recarga é suspensa e depois
+           cancelada; perder o número = perder a conta e os canais)
+     - [ ] WhatsApp Business no chip, com verificação em duas etapas (PIN)
+     - [ ] Criar o canal do WhatsApp e o do Telegram, cada um com um
+           segundo administrador
+     - Não publicar foto do chip: o ICCID aparece em golpe de troca de chip
    - [ ] 2. QUANDO HOUVER CAMPANHA DE E-MAIL: listmonk (Go, binário único,
          PostgreSQL, AGPL v3; opt-in, descadastro e retornos prontos). É
          serviço novo na suíte: exige ADR e revisão do
