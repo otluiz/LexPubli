@@ -398,7 +398,21 @@
 ** TODO [#B] Discovery: sitemap de notícias do PCI como índice
    smap_noticias.xml (~1.000 URLs com lastmod; robots.txt permite). Vira
    descoberta pendente; a curadoria confere na fonte oficial. Não copiar texto.
-** TODO [#B] Parecer jurídico: republicação de questões (ecossistema/LexLearn)
+** TODO [#A] Parecer jurídico: republicação de questões (ecossistema/LexLearn)
+   Subiu para [#A] em 02/12: passou a BLOQUEAR as amostras publicitárias do
+   "Teste seus conhecimentos" (ADR-0015 D4 revisado). Não bloqueia o
+   verticalizado. Incluir na consulta: questão GERADA no estilo da banca
+   (não copiada) exibida em página pública como publicidade.
+** TODO [#B] SPEC-0002, revisão de 02/12: captura depois das amostras e canais
+   D8 a D12: o mesmo formulário depois do "Teste seus conhecimentos" (campo
+   `origem`); consentimento por finalidade (aviso, lista de espera,
+   publicidade, WhatsApp); telefone opcional atrás de
+   LEXPUBLI_CAPTURA_TELEFONE, só com a caixa do WhatsApp; links para os
+   CANAIS de WhatsApp e Telegram (nunca grupo, nada gravado no clique).
+   - [ ] Depende da D6 da própria spec: nada vai ao ar sem o disparo
+   - [ ] Criar os canais (WhatsApp e Telegram) antes de pôr os links
+   - [ ] Decidir quem faz o contato individual pelo WhatsApp antes de ligar
+         o campo de telefone (D10)
 ** FEITO [#A] Esqueleto do repositório e da stack de dev
    CLOSED: 2026-10-12 (feito junto com o spike)
    - [ ] projeto da plataforma escolhida + pytest
@@ -579,10 +593,14 @@
    transporta (B-triangulada do ADR-0010). O LexPubli não roda modelo nenhum.
    Recusado em 01/12, para não reabrir: LexStudy como ponte própria entre o
    LexPubli e o LexLearn. A ponte já é o LexCorpus.
-   - [ ] DECIDIR a D5 (dono do produto): curadoria manual provisória (o
-         Administrador exporta o JSON, o curador importa pelo painel), só para
-         os concursos da D9 do ADR-0015. A decisão de 02/11 a admite? Sem ela,
-         a vitrine espera o ADR-0010 e a D7 do ADR-0015 perde o efeito.
+   - [X] DECIDIR a D5: ACEITA EM PRINCÍPIO em 02/12. A decisão de 02/11
+         protege o banco e o acesso pago contra conexão entre sistemas; um
+         pacote levado por uma pessoa, com conteúdo escolhido para ser
+         público, cabe nela. Importação por LISTA BRANCA (campo fora da D3
+         recusa o arquivo inteiro). Implementar só quando o parser do
+         ADR-0013_LL §1 existir e se o ADR-0010 ainda não tiver data.
+   - [ ] Revisão de 02/12 (PR "vitrine: amostras e canais"): D3 admite as
+         amostras publicitárias do ADR-0015 D4 revisado
    - [ ] Aceite
    - [ ] Depois do aceite: nota de revisão no ADR-0011 D3 e no ADR-0015 D6.2;
          tirar o item da PoC A; subir a prioridade do ADR-0010

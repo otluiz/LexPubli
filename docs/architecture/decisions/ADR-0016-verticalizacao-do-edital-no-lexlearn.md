@@ -7,8 +7,9 @@
 
 # ADR-0016: A verticalização do edital mora no LexLearn
 
-- Status: **Proposto**
+- Status: **Proposto** (D5 aceita em princípio em 02/12)
 - Data: 2026-12-01
+- Revisado: 2026-12-02 (D3: amostras publicitárias; D5: aceita em princípio, com lista branca)
 - Autor: Prof. Othon Luiz
 - Revisa: ADR-0011 D3 (a PoC A sai do LexPubli) e ADR-0015 D6.2 (de onde
   vem o verticalizado da vitrine)
@@ -81,9 +82,15 @@ cuidado protege o que o LexLearn **produz**. A estrutura do edital é
 
 | Pode sair | Não sai |
 |---|---|
-| disciplinas, tópicos (texto original), quadro de provas, ano, link oficial | questões, resumos, flashcards, qualquer material gerado |
+| disciplinas, tópicos (texto original), quadro de provas, ano, link oficial | questões, resumos, flashcards, qualquer material gerado, **salvo as amostras da linha abaixo** |
+| as **amostras publicitárias** do ADR-0015 D4 (revisão de 02/12): poucas questões por concurso, escolhidas e aprovadas pelo Administrador para publicação | o banco de questões, e qualquer questão que o Administrador não tenha aprovado para publicação |
 | a incidência **agregada** por tópico, quando o ADR-0010 permitir | os vínculos internos com a taxonomia, o DNA bruto |
 | o "o que mudou" entre o edital anterior e o novo | qualquer dado de estudante |
+
+As amostras são exceção deliberada, e não brecha. O que a decisão de 02/11
+protege é o **banco de questões e o acesso pago**, e não cada byte que sai do
+LexLearn (decisão do dono do produto em 02/12). Uma questão que o
+Administrador escolheu para virar peça publicitária é pública por natureza.
 
 O "o que mudou" (ADR-0015 D5.5) é calculado **uma vez**, no LexLearn, onde
 estão as duas versões. O §5 do ADR-0013_LL mostra o mesmo cálculo ao
@@ -99,28 +106,37 @@ estudante.
   D6.3) e passa a ser também gargalo do verticalizado. **Precisa subir de
   prioridade.**
 
-### D5: Caminho provisório, por curadoria manual (A DECIDIR)
+### D5: Caminho provisório, por curadoria manual (ACEITA EM PRINCÍPIO, 02/12)
 
 Sem um caminho provisório, a vitrine espera o ADR-0010. Isso perde a janela
 pré-edital que o ADR-0015 D7 quis salvar.
 
-Proposta:
+**Decisão do dono do produto (02/12).** A decisão de 02/11 ("não abrir canal
+LexLearn → LexPubli") protege o banco e o acesso pago contra **conexão entre
+os sistemas**. Um arquivo levado por uma pessoa, com conteúdo escolhido para
+ser público, não abre conexão nenhuma. A D5 cabe nela.
+
+Como funciona:
 - Enquanto a D4 não existir, e **só para os concursos da D9 do ADR-0015**
-  (prioridade alta no radar), o Administrador do LexLearn **exporta** o JSON
-  conferido. O curador do LexPubli **importa** esse arquivo pelo painel e
-  confere o que vai ao ar.
+  (prioridade alta no radar), o Administrador do LexLearn **exporta** um
+  **pacote de vitrine** conferido. O curador do LexPubli **importa** esse
+  arquivo pelo painel e confere o que vai ao ar.
+- O pacote leva a estrutura do edital e, quando houver, as amostras
+  publicitárias (D3). Nada além disso.
+- **Lista branca na importação.** O painel aceita só os campos da D3 e
+  **recusa o arquivo inteiro** se encontrar qualquer outro campo. Um erro de
+  exportação não leva nada além do permitido, e não há importação parcial.
 - Nenhum processo de um lado alcança o outro. Quem leva o arquivo é uma
   pessoa, como o curador que já acha o edital anterior à mão no ADR-0014 e
   no ADR-0015 D6.1.
-- O arquivo só pode conter o que a D3 permite.
-- **Termina** quando a D4 existir.
+- **Termina, para a estrutura do edital,** quando a D4 existir. Se as
+  amostras continuam pela curadoria depois disso, porque cada uma é decisão
+  editorial, ou passam pela D4, fica para quando a D4 existir.
 
-**Ponto para o dono do produto.** Em 02/11 (ADR-0010) ficou decidido não
-abrir canal LexLearn → LexPubli. Este provisório não é canal automático, mas
-é dado indo do LexLearn ao portal. Cabe ao dono do produto decidir se a
-decisão de 02/11 o admite.
-- Se **sim**, a vitrine vai ao ar sem esperar o ADR-0010.
-- Se **não**, a vitrine espera a D4, e a D7 do ADR-0015 perde o efeito.
+**Quando implementar.** Só quando o parser do ADR-0013_LL §1 existir, porque
+antes dele não há o que exportar, e só se o ADR-0010 ainda não tiver data. As
+amostras podem vir antes do parser, já que não dependem dele, mas continuam
+presas ao parecer jurídico (ADR-0015 D4).
 
 ### D6: O que muda no ADR-0015
 

@@ -10,6 +10,7 @@
 
 - Status: **Proposto**
 - Data: 2026-11-27
+- Revisado: 2026-12-02 (D4 e D8: as amostras ficam na página do concurso, como peça publicitária; D6.4)
 - Autor: Prof. Othon Luiz
 - Relacionados: ADR-0005 (fronteira com o LexLearn), ADR-0008 (radar de
   sinais), ADR-0010 (dados do acervo no portal, em estudo), ADR-0011
@@ -114,10 +115,24 @@ O LexLearn não gera nada por ordem de fora: geração é decisão do Administra
 
 **Proposta: (a).** A (b) só entra com um ADR do lado do LexLearn.
 
-As amostras ficam **no LexLearn**, e não na página do LexPubli. Mostrar a
-questão no portal seria conteúdo do LexLearn cruzando para o lado exposto
-(ADR-0010). Também esbarraria no parecer jurídico sobre republicação, que
-continua pendente no backlog.
+**Revisão de 02/12: as amostras ficam na página do concurso, no LexPubli.**
+A primeira versão as deixava no LexLearn, porque mostrar a questão no portal
+seria "conteúdo do LexLearn no lado exposto" (ADR-0010). O dono do produto
+esclareceu em 02/12 o que a decisão de 02/11 protege: **o banco de questões e
+o acesso pago**, nunca dados a quem não paga. Algumas questões escolhidas
+para virar **peça publicitária** são públicas por natureza.
+
+- **Como chegam:** gravadas na página, pelo pacote de vitrine do ADR-0016 D5.
+  Nenhuma conexão com o LexLearn, nem na hora da exibição.
+- **Quantas:** poucas por concurso (o ponto de partida é **5 questões
+  fáceis**). Quem escolhe quais, e quais são "fáceis", é o Administrador.
+- **Qualidade:** cada amostra passou pela Camada 0 e pela Camada 1 do
+  ADR-0015_LL e pela revisão do Administrador. Elas são a primeira impressão
+  do produto, e a credibilidade é o ativo da plataforma.
+- **Não pode ser questão real de prova**, nem paráfrase próxima de uma.
+- **Bloqueio:** nenhuma amostra vai ao ar antes do **parecer jurídico** sobre
+  republicação de questões (pendente no backlog). O parecer trava só as
+  amostras, não o verticalizado.
 
 ### D5: Regras, para não vender o edital antigo como o novo
 
@@ -152,11 +167,11 @@ A vitrine só vai ao ar quando estas quatro estiverem prontas:
    LexCorpus). **É o gargalo deste ADR**, e o ADR-0010 deve subir de
    prioridade se este for aceito.
 4. **Destino das chamadas**: aceite do ADR-0013_LL (§5 em diante) e das
-   amostras da D4 pelo Administrador do LexLearn. As amostras abertas da D8
-   precisam de uma rota pública no LexLearn, e o ADR-0007_LL registra que a
-   autenticação e a checagem de papel **ainda não estão implementadas**. Ou
-   a autenticação vem antes, ou a rota pública fica limitada às amostras e é
-   decidida à parte pelo Administrador.
+   amostras da D4 pelo Administrador do LexLearn. **Revisão de 02/12:** como
+   as amostras agora ficam na página do concurso (D4), o LexLearn **não
+   precisa de rota pública** para elas, e a dependência da autenticação
+   (ADR-0007_LL) sai daqui. Ela volta só quando o candidato for de fato
+   estudar no LexLearn.
 
 A peça 3 **não bloqueia a janela pré-edital**: a D7 abre essa exceção. As
 peças 1, 2 e 4 continuam obrigatórias.
@@ -181,17 +196,33 @@ deixou em aberto. Foram tomadas pelo dono do produto em 27/11/2026.
 - **Quando o edital novo sai, volta a valer o ADR-0011 D4:** o verticalizado
   do edital novo só é publicado com incidência.
 
-### D8: Algumas amostras abertas, e depois conta no LexLearn
+### D8: "Teste seus conhecimentos", e depois a captura no LexPubli
 
-- Em cada disciplina, **algumas questões de amostra ficam abertas, sem
-  cadastro**, no LexLearn (D4 a).
-- **Para continuar**, o candidato cria uma conta no LexLearn. É o `/cadastro`
-  dos protótipos do Lovable (`quantumlearn-page`), que já leva a ele.
-- O lead nasce **no LexLearn**. O LexPubli continua sem guardar identidade
-  nem progresso do candidato (D2), e a captura de interesse por concurso
-  (SPEC-0002) segue como está.
-- Quantas questões ficam abertas, e a passagem da conta gratuita para a
-  assinatura, são decisões comerciais do LexLearn, fora deste ADR.
+**Revisada em 02/12** pelo dono do produto. A primeira versão abria as
+amostras no LexLearn e fazia o lead nascer lá, com conta.
+
+O fluxo na página do concurso:
+
+1. Um botão **"Teste seus conhecimentos"**, ao lado do verticalizado ou da
+   lista de disciplinas já mapeadas, abre as amostras da D4.
+2. O candidato responde e vê o resultado. **As respostas não são gravadas**,
+   e o LexPubli continua sem guardar progresso (D2).
+3. Em seguida aparece a **captura**, que é a SPEC-0002 estendida em 02/12:
+   e-mail, telefone opcional e a escolha do que ele quer:
+   - **comprar o produto:** link para o LexLearn. Enquanto o LexLearn não
+     tiver cadastro e pagamento, a opção diz o que de fato faz ("quero ser
+     avisado do lançamento");
+   - **receber novidades por e-mail;**
+   - **entrar no canal do WhatsApp ou no do Telegram.**
+
+O que isso muda:
+
+- **O lead nasce no LexPubli**, pela SPEC-0002, com consentimento por canal
+  e confirmação dupla. Isso é **lista de contato, não conta**: não há login,
+  progresso nem plano. A identidade compartilhada que o ADR-0011 D1 evitou
+  continua sem nascer.
+- Quantas questões, quais e a passagem para a assinatura continuam sendo
+  decisões comerciais do LexLearn.
 
 ### D9: Começa só pelos concursos de prioridade alta do radar
 
@@ -211,6 +242,8 @@ deixou em aberto. Foram tomadas pelo dono do produto em 27/11/2026.
 - O candidato chega ao LexLearn com concurso e cargo definidos, que é o
   onboarding do ADR-0013_LL.
 - Liga peças já decididas sem abrir canal novo entre LexPubli e LexLearn.
+- Com as amostras na página (revisão de 02/12), o LexLearn não precisa de
+  rota pública nem de autenticação para a vitrine funcionar.
 
 **Negativas / a monitorar.**
 - Depende de quatro decisões em três projetos (D6), duas delas fora do
@@ -220,6 +253,11 @@ deixou em aberto. Foram tomadas pelo dono do produto em 27/11/2026.
   continuam valendo.
 - Se o edital novo mudar muito, o candidato pode se sentir enganado. As
   regras da D5 seguram isso e não podem sair da página.
+- As amostras expõem a qualidade do gerador ao público. Uma questão errada na
+  vitrine custa mais que uma questão errada dentro do produto.
+- O parecer jurídico sobre republicação passa a bloquear as amostras.
+- O LexPubli passa a guardar telefone, além de e-mail, no lado exposto. É
+  dado pessoal a mais para proteger (SPEC-0002, revisão de 02/12).
 
 ## Alternativas consideradas
 
@@ -230,8 +268,13 @@ deixou em aberto. Foram tomadas pelo dono do produto em 27/11/2026.
   então.
 - **Roteiro personalizado inteiro no LexPubli.** Duplicaria o ADR-0013_LL e
   obrigaria o portal a guardar o plano do candidato. Rejeitada pela D2.
-- **Questões de amostra na própria página do LexPubli.** Seria conteúdo do
-  LexLearn no lado exposto, e depende do parecer jurídico. Rejeitada pela D4.
+- **Questões de amostra na própria página do LexPubli.** Rejeitada na
+  primeira versão, por ser conteúdo do LexLearn no lado exposto. **Adotada
+  na revisão de 02/12** (D4), como peça publicitária e depois do parecer
+  jurídico.
+- **Amostras abertas numa rota pública do LexLearn** (D8 da primeira
+  versão). Exigiria autenticação, que ainda não existe (ADR-0007_LL), e uma
+  superfície pública no núcleo. Substituída pela D4 revisada.
 
 ## Decisão
 
