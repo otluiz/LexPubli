@@ -398,7 +398,53 @@
 ** TODO [#B] Discovery: sitemap de notícias do PCI como índice
    smap_noticias.xml (~1.000 URLs com lastmod; robots.txt permite). Vira
    descoberta pendente; a curadoria confere na fonte oficial. Não copiar texto.
-** TODO [#B] Parecer jurídico: republicação de questões (ecossistema/LexLearn)
+** TODO [#A] Parecer jurídico: republicação de questões (ecossistema/LexLearn)
+   Subiu para [#A] em 02/12: passou a BLOQUEAR as amostras publicitárias do
+   "Teste seus conhecimentos" (ADR-0015 D4 revisado). Não bloqueia o
+   verticalizado. Incluir na consulta: questão GERADA no estilo da banca
+   (não copiada) exibida em página pública como publicidade.
+** TODO [#B] SPEC-0002, revisão de 02/12: captura depois das amostras e canais
+   D8 a D12: o mesmo formulário depois do "Teste seus conhecimentos" (campo
+   `origem`); consentimento por finalidade (aviso, lista de espera,
+   publicidade, WhatsApp); telefone opcional atrás de
+   LEXPUBLI_CAPTURA_TELEFONE, só com a caixa do WhatsApp; links para os
+   CANAIS de WhatsApp e Telegram (nunca grupo, nada gravado no clique).
+   - [ ] Depende da D6 da própria spec: nada vai ao ar sem o disparo
+   - [ ] Criar os canais (WhatsApp e Telegram) antes de pôr os links
+   - [ ] Decidir quem faz o contato individual pelo WhatsApp antes de ligar
+         o campo de telefone (D10)
+   Ordem combinada em 02/12 para os canais e o marketing (não construir o
+   que já existe pronto; "módulo de marketing" é CRM/automação, não ERP):
+   - [ ] 1. AGORA, sem código: chip próprio do projeto com o app WhatsApp
+         Business (gratuito), canal do WhatsApp, canal do Telegram, e a
+         captura de e-mail desta spec. Nada de API não oficial (Baileys,
+         Evolution API, whatsapp-web.js): viola os termos e arrisca o
+         banimento do número
+     - [X] Chip comprado (02/12): Vivo pré-pago, linha no CPF do Othon
+     - [ ] Ativar com DDD 79 (Sergipe), de lá mesmo, onde ele passa 4 dias
+           por semana; receber o SMS de verificação do WhatsApp
+     - [ ] Recarga periódica (linha pré-paga sem recarga é suspensa e depois
+           cancelada; perder o número = perder a conta e os canais)
+     - [ ] WhatsApp Business no chip, com verificação em duas etapas (PIN)
+     - [ ] Criar o canal do WhatsApp e o do Telegram, cada um com um
+           segundo administrador
+     - Não publicar foto do chip: o ICCID aparece em golpe de troca de chip
+   - [ ] 2. QUANDO HOUVER CAMPANHA DE E-MAIL: listmonk (Go, binário único,
+         PostgreSQL, AGPL v3; opt-in, descadastro e retornos prontos). É
+         serviço novo na suíte: exige ADR e revisão do
+         ARQUITETURA-DA-SUITE.md (em que VM roda, como o LexPubli entrega os
+         inscritos a ele) e auditoria de licença
+   - [ ] 3. QUANDO HOUVER VOLUME DE CONVERSA NO WHATSAPP: API oficial da
+         Meta (empresa verificada, modelos aprovados, cobrança por mensagem;
+         marketing no Brasil ~R$0,38 em 2026) com o Chatwoot (MIT, caixa
+         única para WhatsApp e Telegram; Rails, Redis e Sidekiq)
+   - Postagem automática no canal do Telegram (ex.: boletim da SPEC-0004):
+     API de bots do Telegram, gratuita
+   - Leads NÃO migram para o LexLearn quando ele abrir cadastro: o e-mail de
+     lançamento leva um link e a pessoa se cadastra lá, com consentimento
+     novo. Os bancos continuam sem se falar
+   - Se for preciso uma lista geral de promoções, sem concurso: tabela
+     `Contato` acima do `Interesse` (ajuste da spec, não decisão nova)
 ** FEITO [#A] Esqueleto do repositório e da stack de dev
    CLOSED: 2026-10-12 (feito junto com o spike)
    - [ ] projeto da plataforma escolhida + pytest
@@ -568,10 +614,14 @@
      LexLearn→LexCorpus a desenhar e alinhar com o parceiro.
    - Roteiro de estudos: a GERAÇÃO é função-fim do LexLearn; aqui trata-se só
      de como o portal exibiria um reflexo. Ver ADR-0010 §Encaminhamento.
-   - [ ] Maturar ADR-0010 com o parceiro do LexCorpus antes de qualquer código.
+   - [ ] PRIMEIRO (02/12, ADR-0016 aceito): maturar o ADR-0010 com o parceiro
+         do LexCorpus antes de qualquer código. Agora ele carrega também a
+         estrutura do edital (ADR-0016 D4), não só a incidência.
 
 ** TODO [#A] ADR-0016: a verticalização do edital mora no LexLearn :ALINHAR_LexCorpus:ALINHAR_LexLearn:
-   PROPOSTO em 01/12.
+   ACEITO em 02/12 pelo dono do produto (com a D5 e a lista branca).
+   Fluxo em BPMN na seção "Fluxo (BPMN)" do ADR e no quadro
+   https://claude.ai/artifact/VXz1AraFXsff2JurZfiGoz
    docs/architecture/decisions/ADR-0016-verticalizacao-do-edital-no-lexlearn.md
    A PoC A (item abaixo) e o §1 do ADR-0013_LL descreviam o MESMO parser. Fica
    um só, no LexLearn. O LexStudy continua módulo do LexPubli e só EXIBE.
@@ -579,38 +629,35 @@
    transporta (B-triangulada do ADR-0010). O LexPubli não roda modelo nenhum.
    Recusado em 01/12, para não reabrir: LexStudy como ponte própria entre o
    LexPubli e o LexLearn. A ponte já é o LexCorpus.
-   - [ ] DECIDIR a D5 (dono do produto): curadoria manual provisória (o
-         Administrador exporta o JSON, o curador importa pelo painel), só para
-         os concursos da D9 do ADR-0015. A decisão de 02/11 a admite? Sem ela,
-         a vitrine espera o ADR-0010 e a D7 do ADR-0015 perde o efeito.
-   - [ ] Aceite
-   - [ ] Depois do aceite: nota de revisão no ADR-0011 D3 e no ADR-0015 D6.2;
-         tirar o item da PoC A; subir a prioridade do ADR-0010
-   - [ ] Se a D5 for aceita: item "Importar edital estruturado (provisório)",
-         com conferência no painel
-   - [ ] Revisar o ARQUITETURA-DA-SUITE.md (§9) se a D4 ou a D5 forem aceitas
+   - [X] DECIDIR a D5: ACEITA EM PRINCÍPIO em 02/12. A decisão de 02/11
+         protege o banco e o acesso pago contra conexão entre sistemas; um
+         pacote levado por uma pessoa, com conteúdo escolhido para ser
+         público, cabe nela. Importação por LISTA BRANCA (campo fora da D3
+         recusa o arquivo inteiro). Implementar só quando o parser do
+         ADR-0013_LL §1 existir e se o ADR-0010 ainda não tiver data.
+   - [X] Revisão de 02/12 (PR "vitrine: amostras e canais"): D3 admite as
+         amostras publicitárias do ADR-0015 D4 revisado
+   - [X] Aceite (02/12)
+   - [X] Depois do aceite: nota de revisão no ADR-0011 D3 e no ADR-0015 D6.2;
+         item da PoC A retirado; ADR-0010 subiu para [#A] (item "Inventário
+         edital × disciplinas + roteiro no portal", que já estava em [#A]:
+         a maturação com o parceiro do LexCorpus passa a ser a primeira caixa)
+   - [ ] Revisar o ARQUITETURA-DA-SUITE.md (§9): a D5 foi aceita e muda o que
+         cruza a fronteira (um pacote levado por uma pessoa). O mapa fica fora
+         dos repositórios; fazer no notebook
 
-** TODO [#B] LexStudy — PoC A: verticalização de edital
-   SUSPENSA pelo ADR-0016 (proposto em 01/12): o parser passa a ser o do
-   ADR-0013_LL §1, no LexLearn. Não começar até o ADR-0016 ser decidido.
-   ADR-0011 D3 (aceito em 11/11). O LexStudy é MÓDULO do LexPubli, não 4ª
-   aplicação (D1). Do levantamento inteiro, só esta PoC entrou na fila. A
-   PoC B (planejamento, ciclos, calendário) ficou fora.
-   Escopo: componente que recebe o edital em PDF e produz JSON canônico
-   versionado, com conferência humana e rastreabilidade de origem (página e
-   posição no documento).
-   - [ ] Auditar a licença do `edital-verticalizado` (MIT) e das dependências
-         no momento da incorporação, preservando os avisos de copyright e
-         registrando no inventário de componentes (D5). Do Track Concursos
-         não se reusa nada (licença proprietária). O Edital-Esquematizado só
-         serve de referência de fluxo (não tem licença).
-   - [ ] Definir o schema do JSON canônico (versionado)
-   - [ ] PoC: PDF → JSON, com tela de conferência humana no painel
-   - [ ] Testar com editais reais de /data/raw/editais/
-   NÃO VAI AO AR SOZINHO (D4): o verticalizado só é publicado COM
-   INCIDÊNCIA, ou seja, quanto cada tópico foi cobrado nas provas anteriores
-   da banca. A incidência depende do acervo e da via de exibição em estudo no
-   ADR-0010 (ver o item acima). A PoC pode avançar. A publicação, não.
+** TODO [#B] Importar edital estruturado (provisório, ADR-0016 D5)
+   O curador importa pelo painel o pacote de vitrine que o Administrador do
+   LexLearn exportou. Só para os concursos da D9 do ADR-0015. Termina, para a
+   estrutura do edital, quando a D4 (B-triangulada do ADR-0010) existir.
+   - [ ] Esperar o parser do ADR-0013_LL §1 existir (antes dele não há o que
+         importar); as amostras publicitárias podem vir antes, presas ao
+         parecer jurídico
+   - [ ] LISTA BRANCA dos campos da D3; qualquer campo a mais recusa o
+         arquivo inteiro, sem importação parcial
+   - [ ] Tela de conferência no painel antes de ir ao ar (ano, aviso, link
+         oficial, mesmo órgão e cargo: ADR-0015 D5)
+   - [ ] Testar com um pacote de edital real
 
 ** TODO [#A] ADR-0015: LexStudy como vitrine antes do edital :ALINHAR_LexCorpus:ALINHAR_LexLearn:
    PROPOSTO em 27/11.
