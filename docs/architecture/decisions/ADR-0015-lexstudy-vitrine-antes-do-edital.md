@@ -160,7 +160,9 @@ A vitrine só vai ao ar quando estas quatro estiverem prontas:
    `document.acquisition.completed` v1.1) e o curador confere e grava o PDF
    pelo ADR-0003. Sem esse aceite, o curador acha o edital à mão, como no
    próprio ADR-0014.
-2. **Verticalização**: PoC A do backlog (ADR-0011 D3).
+2. **Verticalização**: ~~PoC A do backlog (ADR-0011 D3)~~. **Revisado pelo
+   ADR-0016 (aceito em 02/12):** vem do parser do ADR-0013_LL §1, no
+   LexLearn, pelo pacote de vitrine (ADR-0016 D5) até o ADR-0010 existir.
 3. **Incidência no portal**: a incidência sai do DNA das bancas, que é do
    LexLearn. Exibi-la no LexPubli depende da via do **ADR-0010**
    (B-triangulada: o LexLearn empurra um resumo ao LexCorpus e o portal lê o

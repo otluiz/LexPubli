@@ -36,6 +36,11 @@ Consequência: nada da ADR-LEXSTUDY-0002 é aprovado. Se um dia a separação ac
 
 ### D3 — Avança apenas a PoC A
 
+> **Revisada pelo ADR-0016 (aceito em 02/12/2026):** a PoC A sai do LexPubli.
+> O parser do edital é um só, o do ADR-0013_LL §1, no LexLearn, e o LexPubli
+> só exibe o que recebe (ADR-0016 D1, D3 a D5). A auditoria de licença da D5
+> abaixo vai junto com o componente para o LexLearn.
+
 Do levantamento inteiro, entra na fila só a prova de conceito de **verticalização**: componente que recebe um edital em PDF e produz JSON canônico versionado, com conferência humana e rastreabilidade de origem (página e posição no documento).
 
 O projeto `edital-verticalizado` (licença MIT) serve como referência técnica, sujeito a D5.

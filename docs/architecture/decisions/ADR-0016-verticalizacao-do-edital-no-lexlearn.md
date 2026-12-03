@@ -7,7 +7,7 @@
 
 # ADR-0016: A verticalização do edital mora no LexLearn
 
-- Status: **Proposto** (D5 aceita em princípio em 02/12)
+- Status: **Aceito** em 2026-12-02 pelo dono do produto, com a D5 e a lista branca
 - Data: 2026-12-01
 - Revisado: 2026-12-02 (D3: amostras publicitárias; D5: aceita em princípio, com lista branca)
 - Autor: Prof. Othon Luiz
@@ -106,7 +106,7 @@ estudante.
   D6.3) e passa a ser também gargalo do verticalizado. **Precisa subir de
   prioridade.**
 
-### D5: Caminho provisório, por curadoria manual (ACEITA EM PRINCÍPIO, 02/12)
+### D5: Caminho provisório, por curadoria manual (aceita em 02/12)
 
 Sem um caminho provisório, a vitrine espera o ADR-0010. Isso perde a janela
 pré-edital que o ADR-0015 D7 quis salvar.
@@ -206,3 +206,36 @@ presas ao parecer jurídico (ADR-0015 D4).
    - se a D5 for aceita, abrir "Exportar edital estruturado".
 5. **`ARQUITETURA-DA-SUITE.md`:** revisar pela §9 dele se a D4 ou a D5 forem
    aceitas, porque as duas mudam o que cruza a fronteira.
+
+## Fluxo (BPMN)
+
+Desenho completo, com raias e as ADRs ao lado de cada passo, no quadro
+"Fluxos BPMN da suíte Lex", página *Verticalização do edital*:
+https://claude.ai/artifact/VXz1AraFXsff2JurZfiGoz
+
+```mermaid
+flowchart LR
+  subgraph CUR["Curador (LexPubli)"]
+    S((Edital publicado)) --> T1[Baixa o edital oficial e grava em /data/raw/editais/ com o sidecar<br/>ADR-0003 · ADR-0015 D5]
+    T7[Importa pelo painel: lista branca<br/>ADR-0016 D5] --> T8[Confere e publica na vitrine<br/>ADR-0015 D5] --> E2(((Verticalizado no ar)))
+  end
+  subgraph SIS["LexLearn (sistema)"]
+    T2[Busca o PDF na pasta, pull<br/>ADR-0012_LL] --> T3[Parser sem LLM<br/>ADR-0013_LL §1] --> G1{Entendeu tudo?}
+    G1 -- sim --> T4[Grava o JSON versionado<br/>D2]
+    E1(((Pronto para o itinerário)))
+  end
+  subgraph ADM["Administrador (LexLearn)"]
+    T3b[Confirma o que ficou em precisa_confirmar] --> T4
+    T5[Confere e aprova, uma vez só<br/>D1] --> G2{Concurso prioritário?<br/>D9 do ADR-0015}
+    G2 -- sim --> T6[Exporta o pacote de vitrine: só campos da D3]
+  end
+  T1 -. PDF + sidecar .-> T2
+  G1 -- não --> T3b
+  T4 --> T5
+  G2 -- não --> E1
+  T6 -. pacote, levado por você .-> T7
+```
+
+Depois do ADR-0010, o pacote passa a ir pelo LexCorpus (D4), e a etapa
+manual da D5 termina para a estrutura do edital.
+
