@@ -12,6 +12,8 @@
   https://claude.ai/artifact/7Y8iUqMK7EdhAT88UQu9As
 - Fluxos em BPMN (verticalização e itinerário):
   https://claude.ai/artifact/VXz1AraFXsff2JurZfiGoz
+- Imagem do quadro, para ler sem acesso ao Claude:
+  [desenho-suite-com-ia.png](desenho-suite-com-ia.png)
 
 **Cada agente no seu perímetro; nada sai sem você.**
 
@@ -71,7 +73,7 @@ flowchart LR
 | Agentes | Cada agente roda e lê só do seu lado; nenhum atravessa a fronteira | ADR-0005, ADR-0012_LL |
 | GPU | Um modelo por vez no gpu01; o Ollama não atende agente do lado público | ADR-0004_LL, ADR-0008_LL, ADR-0014_LL |
 | Divulgar | Só dado público nos prompts; dados de lead nunca | SPEC-0002 D9, LGPD |
-| Atender | Automático só com a API oficial do WhatsApp; nunca dúvida jurídica sozinho | SPEC-0002 (ordem, passo 3) |
+| Atender | Automático só com a API oficial do WhatsApp; nunca dúvida jurídica sozinho; não lê o LexLearn | SPEC-0002 (ordem, passo 3), ADR-0018 |
 | Vender | Só o que o lead consentiu; sem produto, "quero saber quando abrir" | SPEC-0002 D9, D11 |
 | Cobrar | Não existe até o LexLearn ter cadastro, pagamento e autenticação | ADR-0007_LL |
 | Itinerário | Parser sem LLM; embeddings só propõem; "casado" só com 99% | ADR-0013_LL + Adendo A, ADR-0016 |
