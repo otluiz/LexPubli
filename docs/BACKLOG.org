@@ -683,6 +683,27 @@
          painel "Edital anterior para conferir" (ADR-0014 D3)
    - [ ] Se aceito: subir a prioridade do ADR-0010 (é o gargalo, D6.3)
 
+** TODO [#A] ADR-0017: escada de oferta e retenção pela trilha :ALINHAR_LexLearn:
+   PROPOSTO em 28/11, renumerado e alinhado em 03/12.
+   docs/architecture/decisions/ADR-0017-escada-de-oferta-e-retencao-pela-trilha.md
+   Quatro degraus (grátis no LexPubli; os pagos no LexLearn); retenção pela
+   trilha de carreira; urgência só do calendário real; chamada de venda em
+   toda superfície; canais divulgam, conversa individual vende.
+   - [ ] Aceite
+   - [ ] SPEC-0004 revisada (03/12): caixa de publicidade e links dos canais
+   - [ ] Alinhar com o Administrador do LexLearn: ADR-0007_LL precisa dizer
+         onde roda o cadastro e onde fica o pagamento (P1)
+
+** TODO [#B] ADR-0018: atendente automático no WhatsApp
+   PROPOSTO em 28/11, renumerado e alinhado ao desenho da suíte em 03/12.
+   docs/architecture/decisions/ADR-0018-atendente-automatico-no-whatsapp.md
+   n8n + modelo pronto + dados públicos do LexPubli; API oficial; dúvida
+   jurídica sempre com uma pessoa; não lê o LexLearn nem a lista de leads.
+   - [ ] Decidir onde roda o modelo do lado público (junto com o "Divulgar")
+   - [ ] Número na API oficial do WhatsApp Business
+   - [ ] Endpoint somente leitura dos dados públicos
+   - [ ] Só depois: ligar LEXPUBLI_CAPTURA_TELEFONE (SPEC-0002 D10)
+
 ** TODO [#B] Portal mostra "provas disponíveis" via LexCorpus :ALINHAR_LexCorpus:
    A parte LIMPA das ideias #3/#5/#6: mostrar na página do concurso quantas
    provas anteriores existem, consultando SÓ o LexCorpus (que é o dono desse
