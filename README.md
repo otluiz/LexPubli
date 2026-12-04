@@ -193,16 +193,26 @@ As principais variáveis:
 | `DATABASE_URL` | Montada pelo compose. Sem ela, usa SQLite local |
 | `LEXPUBLI_BASE_URL` | URL pública: links nos eventos e no sitemap |
 | `LEXPUBLI_ADMIN_PATH` | Caminho do painel (padrão `painel/`) |
-| `LEXPUBLI_HTTPS` | `1` atrás de HTTPS: HSTS, cookies seguros, redirect |
+| `LEXPUBLI_HTTPS` | `1` atrás do túnel da Cloudflare: HSTS, cookies seguros, redirect. Pelo túnel, o painel e o `/webhooks/` respondem 404 em qualquer caso |
+| `LEXPUBLI_RESPONSAVEL`, `LEXPUBLI_CONTATO` | Nome e e-mail na política de privacidade (`/privacidade/`) |
 | `RABBITMQ_DEFAULT_USER` / `_PASS` | Administrador do broker próprio (gestão e broker-init) |
 | `BROKER_LEXPUBLI_PASSWORD` | Usuário `lexpubli` do worker; o compose monta a `LEXPUBLI_RABBITMQ_URL` |
 | `BROKER_LEXCORPUS_PASSWORD` | Usuário `lexcorpus`, passado ao LexCorpus |
 | `LEXPUBLI_WEBHOOK_TOKEN` | Token do webhook. Vazio = webhook desligado |
 | `LEXPUBLI_CHANGEDETECTION_API_KEY` | Chave da API do changedetection.io (*Settings > API*) |
 | `LEXPUBLI_CHANGEDETECTION_URL` | Padrão `http://changedetection:5000` (dentro do compose) |
-| `LEXPUBLI_CAPTURA_INTERESSE` | `1` liga o formulário de aviso por e-mail (SPEC-0002). Exige `LEXPUBLI_EMAIL_HOST` e `LEXPUBLI_EMAIL_REMETENTE`, e o `avisar_interessados` no cron |
+| `LEXPUBLI_CAPTURA_INTERESSE` | `1` liga o formulário de aviso por e-mail (SPEC-0002). Exige `LEXPUBLI_EMAIL_HOST`, `LEXPUBLI_EMAIL_REMETENTE` e `LEXPUBLI_RESPONSAVEL`, e o `avisar_interessados` no cron |
 | `LEXPUBLI_CANAL_WHATSAPP`, `LEXPUBLI_CANAL_TELEGRAM`, `LEXPUBLI_INSTAGRAM` | Links dos canais. Vazio = não aparece |
 | `LEXPUBLI_TELEGRAM_TOKEN` | Robô que posta as novidades no canal do Telegram (`publicar_novidades`, no cron). Vazio = não posta |
+
+### Pedido de exclusão de dados (LGPD)
+
+Confira que o pedido veio do próprio e-mail cadastrado e apague:
+
+```bash
+python manage.py shell -c "from concursos.models import *; e='pessoa@exemplo.com'; \
+  print(Interesse.objects.filter(email=e).delete(), PedidoInteresse.objects.filter(email=e).delete())"
+```
 
 ## Contratos e convenções
 

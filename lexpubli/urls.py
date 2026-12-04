@@ -17,6 +17,7 @@ urlpatterns = [
     path("interesse/<slug:slug>/", interesse.pedir, name="interesse_pedir"),
     path("interesse/<slug:slug>/enviado/", interesse.enviado, name="interesse_enviado"),
     path("novidades.xml", novidades.NovidadesFeed(), name="novidades"),
+    path("privacidade/", views.privacidade, name="privacidade"),
     path("sitemap.xml", sitemap),
     path("robots.txt", views.robots_txt),
 ]

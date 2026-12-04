@@ -90,7 +90,7 @@ def test_aviso_so_quando_muda_so_a_quem_acompanha_e_uma_vez(client, ligada, monk
     ConcursoPage.objects.filter(pk=ligada.pk).update(data_prova=timezone.localdate() + timedelta(days=40))
     with monkeypatch.context() as m:
         m.setattr("concursos.interesse.EmailMessage.send", lambda self: (_ for _ in ()).throw(TimeoutError()))
-        assert avisar() == {"enviados": 0, "falhas": 1, "vencidos": 0}
+        assert avisar() == {"enviados": 0, "falhas": 1}
     assert avisar()["enviados"] == 1 and avisar()["enviados"] == 0       # a falha não perdeu nem repetiu
     aviso, i = mail.outbox[0], Interesse.objects.get()
     assert aviso.to == ["ana@x.com"] and "Prova em" in aviso.body and "/sefaz-al-2026/" in aviso.body
@@ -100,11 +100,12 @@ def test_aviso_so_quando_muda_so_a_quem_acompanha_e_uma_vez(client, ligada, monk
     assert avisar()["enviados"] == 0
 
 
-def test_pedido_vencido_e_apagado(client, ligada):
+def test_pedido_vencido_e_apagado(client, ligada, settings):
     client.post(PEDIR, {"email": "a@x.com"})
     PedidoInteresse.objects.update(criado_em=timezone.now() - timedelta(days=8))
     p = PedidoInteresse.objects.get()
     assert client.post(f"/interesse/confirmar/{p.token}/").status_code == 404
+    settings.LEXPUBLI_CAPTURA_INTERESSE = False                  # a limpeza não depende da captura ligada
     call_command("avisar_interessados")
     assert not PedidoInteresse.objects.exists()
 

@@ -27,6 +27,7 @@
   <footer class="rodape">
     <p>As informações vêm de fontes oficiais, indicadas em cada página. Confira sempre o edital.</p>
     <p>Receba as novidades: {% for nome, url in CANAIS %}<a href="{{ url }}" target="_blank" rel="noopener">{{ nome }}<span class="so-leitor"> (abre em nova aba)</span></a> · {% endfor %}<a href="{% url 'novidades' %}">RSS</a></p>
+    <p><a href="{% url 'privacidade' %}">Política de privacidade</a></p>
   </footer>
 </body>
 </html>

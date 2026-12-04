@@ -10,6 +10,7 @@ from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import F
 from django.http import HttpResponse, JsonResponse
+from django.shortcuts import render
 from django.utils.html import strip_tags
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
@@ -104,6 +105,11 @@ def webhook_changedetection(request):
         existente = Descoberta.objects.get(chave_dedup=chave)
         return JsonResponse({"id": str(existente.id), "duplicada": True}, status=200)
     return JsonResponse({"id": str(descoberta.id), "duplicada": False}, status=201)
+
+
+@require_GET
+def privacidade(request):
+    return render(request, "concursos/privacidade.html")
 
 
 @require_GET

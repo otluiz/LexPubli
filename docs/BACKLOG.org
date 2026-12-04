@@ -344,8 +344,14 @@
          aviso de mudança e descadastro, desligada por
          LEXPUBLI_CAPTURA_INTERESSE. Os links dos canais não dependem dela:
          aparecem assim que o endereço entrar no .env
-   - [ ] Antes de ligar: página de política de privacidade, envio testado em
-         provedores diferentes e avisar_interessados no cron
+   - [X] Política de privacidade em /privacidade/; quem saiu de tudo é apagado
+         em 30 dias. Revisar com advogado antes de divulgar o portal
+   - [X] HTTPS pelo túnel da Cloudflare: painel e webhook dão 404 por ele, e
+         seguem funcionando por SSH e dentro do compose
+   - [ ] Antes de ligar: envio testado em provedores diferentes e
+         avisar_interessados no cron
+   - [ ] Mudar o LexPubli do host do gpu01 para a VM lexpubli (já existe, em
+         172.16.20.0/24) e só então abrir o túnel para lexpubli.com
    - [X] Conteúdo do canal (SPEC-0002 D15): RSS em /novidades.xml, post no
          canal do Telegram e texto pronto para o WhatsApp no painel
    - [ ] publicar_novidades no cron do gpu01; robô do Telegram só depois do

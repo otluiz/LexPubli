@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% comment %} Cada frase aqui descreve o que o código faz (concursos/interesse.py). Mudou o
+   código, mude o texto e a data. O email_off impede a Cloudflare de trocar o endereço por um
+   script, que a nossa CSP bloqueia. {% endcomment %}
+{% block title %}Política de privacidade · LexPubli{% endblock %}
+{% block chamada %}{% endblock %}
+{% block content %}
+  <h1>Política de privacidade</h1>
+  <p class="meta">Atualizada em 4 de dezembro de 2026.</p>
+
+  <p>Você pode ler todo o LexPubli sem se identificar. Só guardamos um dado seu se você pedir um aviso por e-mail.</p>
+
+  <h2>Quem responde pelos seus dados</h2>
+  <p>{% if RESPONSAVEL %}{{ RESPONSAVEL }} mantém o LexPubli e responde pelos dados.{% else %}Quem mantém o LexPubli responde pelos dados.{% endif %} Para qualquer assunto de privacidade, escreva para <!--email_off--><a href="mailto:{{ CONTATO }}">{{ CONTATO }}</a><!--/email_off-->.</p>
+
+  <h2>O que guardamos se você pedir um aviso</h2>
+  <ul>
+    <li>o seu e-mail e o concurso escolhido;</li>
+    <li>as opções que você marcou: saber quando o LexLearn abrir para aquele concurso e receber novidades e ofertas;</li>
+    <li>as datas do pedido, da confirmação e de quando você saiu.</li>
+  </ul>
+  <p>Usamos esses dados só para o que você pediu. A base legal é o seu consentimento (LGPD, art. 7º, I). Não vendemos esses dados, e nada disso vai para o LexLearn. Só as empresas listadas abaixo os tratam, para o serviço funcionar.</p>
+
+  <h2>Por quanto tempo</h2>
+  <ul>
+    <li><strong>Pedido não confirmado:</strong> o link vale 7 dias. Depois disso, o pedido é apagado.</li>
+    <li><strong>Aviso ativo:</strong> até você sair. Todo e-mail traz o link para sair, com um clique e sem senha.</li>
+    <li><strong>Depois que você sai de tudo:</strong> apagamos o registro em 30 dias.</li>
+  </ul>
+  <p>Uma cópia de segurança pode guardar os dados por mais algum tempo, até ser substituída.</p>
+
+  <h2>Dados técnicos</h2>
+  <p>Como todo site, o servidor registra a página pedida, o horário e o tipo de navegador, para manter o serviço funcionando e seguro. Quando você envia o formulário, usamos o endereço IP por até uma hora, na memória do servidor, para barrar abuso.</p>
+  <p>Não usamos cookies de publicidade nem ferramentas de estatística de terceiros. A página com formulário grava um cookie técnico, que protege o envio.</p>
+
+  <h2>Empresas que tratam dados para nós</h2>
+  <ul>
+    <li><strong>Cloudflare:</strong> entrega as páginas, protege o site e encaminha os e-mails que você nos manda.</li>
+    <li><strong>Resend:</strong> envia os e-mails de confirmação e de aviso.</li>
+    <li><strong>Google (Gmail):</strong> recebe as mensagens que você envia ao nosso contato.</li>
+  </ul>
+  <p>Elas podem processar dados fora do Brasil.</p>
+
+  <h2>Canais e outros sites</h2>
+  <p>Seguir o canal do WhatsApp ou do Telegram acontece no aplicativo, com as regras dele. O LexPubli não recebe nem guarda o seu número. Os links para editais, órgãos, bancas e para o LexLearn levam a sites com políticas próprias.</p>
+
+  <h2>Seus direitos</h2>
+  <p>Você pode pedir para saber o que temos sobre você, corrigir, receber uma cópia, apagar ou retirar o consentimento. Escreva do mesmo e-mail cadastrado para <!--email_off--><a href="mailto:{{ CONTATO }}">{{ CONTATO }}</a><!--/email_off-->. Se não ficar satisfeito com a resposta, você pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+
+  <h2>Mudanças</h2>
+  <p>Se esta política mudar, a data no alto muda junto. Se a mudança afetar o uso do seu e-mail, avisamos antes por e-mail.</p>
+{% endblock %}
