@@ -49,6 +49,36 @@
       "motivo_inativa": ""
     },
     {
+      "nome": "Estratégia Concursos — concursos ISS",
+      "poder": "",
+      "esfera": "municipal",
+      "onda": "P",
+      "tipo": "pista",
+      "conteudo": "noticias",
+      "url": "https://concursos.estrategia.com/portal/concursos-iss/",
+      "carreira_sugerida": "",
+      "prioridade": 2,
+      "intervalo_horas": 24,
+      "ativa": true,
+      "conferida_em": "2026-12-04",
+      "motivo_inativa": ""
+    },
+    {
+      "nome": "Gran Cursos — concursos ISS",
+      "poder": "",
+      "esfera": "municipal",
+      "onda": "P",
+      "tipo": "pista",
+      "conteudo": "noticias",
+      "url": "https://blog.grancursosonline.com.br/concursos-iss/",
+      "carreira_sugerida": "",
+      "prioridade": 2,
+      "intervalo_horas": 24,
+      "ativa": true,
+      "conferida_em": "2026-12-04",
+      "motivo_inativa": ""
+    },
+    {
       "nome": "JC Concursos — RSS",
       "poder": "",
       "esfera": "federal",

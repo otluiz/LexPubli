@@ -7,7 +7,7 @@ import pytest
 from django.core.management import call_command
 from django.utils import timezone
 
-from concursos import pistas, pncp
+from concursos import orgaos, pistas, pncp
 from concursos.models import Descoberta, Fonte, Orgao, Pista, Sinal
 from tests.test_pncp import PncpFalso, contrato
 
@@ -119,7 +119,40 @@ def test_site_de_concursos_nao_conta_como_fonte_oficial(client, exemplo, gran):
 def test_carregar_pistas(db):
     call_command("carregar_fontes", "P", stdout=StringIO())
     p = Fonte.objects.filter(tipo="pista")
-    assert p.count() == 4 and p.filter(ativa=True).count() == 3
+    assert p.count() == 6 and p.filter(ativa=True).count() == 5
+
+
+def test_pagina_de_iss_editada_no_lugar(gran):
+    # linhas reais das páginas de ISS do Estratégia e do Gran (04/12/2026)
+    diff = ("(changed) Concurso ISS Cascavel (PR)\n"
+            "(into) Concurso ISS Cascavel (PR)\n"
+            "(into) Concurso ISS BH (MG)\n"
+            "(added) Aprovada em 3º lugar no concurso ISS São Leopoldo para o cargo de Fiscal Tributário\n"
+            "(added) Aprovada no concurso ISS Divinópolis/MG: Fulana\n"
+            "(added) Concurso ISS Niterói: projeto aprovado em 1ª votação\n")
+    assert pistas.registrar(gran, diff) == 3
+    assert set(Pista.objects.values_list("titulo", "orgao__municipio")) == {
+        ("Concurso ISS Cascavel (PR)", "Cascavel"), ("Concurso ISS BH (MG)", "Belo Horizonte"),
+        ("Concurso ISS Niterói: projeto aprovado em 1ª votação", "Niterói")}
+
+
+def test_do_rss_so_o_titulo_vira_pista(gran):
+    # linhas reais do gpu01 (11/2026): o corpo virava Prefeitura de São Paulo, de Reserva e de Rio Grande
+    corpo_osasco = ("Camila Leite Tue, 24 Nov 2026 12:45:00 +0000 Fiscal - Municipal (ISS)  O edital do Concurso "
+                    "Prefeitura de Osasco, município localizado no estado de São Paulo, foi publicado")
+    diff = ("(into) Concurso ISS Osasco: saiu edital com iniciais de R$ 8,8 mil!\n"
+            f"(into)   {corpo_osasco}\n"
+            "(added) Camila Leite Fri, 20 Nov 2026 02:59:00 +0000 Fiscal - Municipal (ISS)  O edital do Concurso ISS "
+            "Nova Pádua oferta oportunidades em cadastro de reserva para o cargo de Auditor Tributário\n"
+            "(added) Cadernos de Reta Final do Concurso ISS Nova Pádua\n"
+            "(added) Concurso ISS Guarulhos entra em sua reta final; confira!\n"
+            "(added) CNU 3 pode ser organizado antes da autorização! Entenda\n")
+    assert pistas.registrar(gran, diff) == 3
+    assert set(Pista.objects.values_list("orgao__nome", flat=True)) == {
+        "Prefeitura de Osasco", "Prefeitura de Guarulhos", orgaos.nome_e_esfera("MGI")[0]}
+    # o corpo guardado antes do filtro não ganha segunda chance
+    Pista.objects.create(fonte=gran, titulo=corpo_osasco, chave_dedup="c", status="sem_orgao")
+    assert pistas.reavaliar_sem_orgao() == 0
 
 
 # manchetes reais (Estratégia e Gran, 23/11/2026) que ficaram SEM órgão no gpu01
