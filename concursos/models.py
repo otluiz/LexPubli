@@ -8,6 +8,7 @@ Fluxo do spike (ADR-0001):
 from __future__ import annotations
 
 import re
+import uuid
 from collections import Counter
 
 from django.db import models, transaction
@@ -450,6 +451,15 @@ class ConcursoPage(Page):
         return self.status
 
     @property
+    def estado_para_aviso(self) -> str:
+        """Muda quando há o que avisar (SPEC-0002 D2): a fase, o edital, a data
+        da prova ou o documento oficial mais forte do radar."""
+        radar = self.radar()
+        return "|".join([self.situacao_classe, "edital" if self.edital_url else "",
+                         self.data_prova.isoformat() if self.data_prova else "",
+                         radar["av"].sinal.tipo if radar else ""])
+
+    @property
     def dias_para_prova(self) -> int | None:
         if not self.data_prova:
             return None
@@ -488,6 +498,57 @@ class ConcursoPage(Page):
         if self.inscricoes_fim:
             return f"inscrições até {self.inscricoes_fim:%d/%m/%Y}"
         return ""
+
+
+class PedidoInteresse(models.Model):
+    """Pedido de aviso ainda não confirmado (SPEC-0002 D7). Fica fora da lista e
+    é apagado em 7 dias; as caixas só valem quando a pessoa confirma."""
+
+    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    email = models.EmailField()
+    concurso = models.ForeignKey(ConcursoPage, on_delete=models.CASCADE, related_name="+")
+    estudo = models.BooleanField(default=False)
+    publicidade = models.BooleanField(default=False)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    @transaction.atomic
+    def confirmar(self) -> "Interesse":
+        agora = timezone.now()
+        i, novo = Interesse.objects.get_or_create(email=self.email, concurso=self.concurso,
+                                                  defaults={"confirmado_em": agora})
+        if novo or i.descadastrado_em:             # quem volta não recebe o que já estava na página
+            i.estado_avisado = self.concurso.estado_para_aviso
+            i.confirmado_em, i.descadastrado_em = agora, None
+        if self.estudo:
+            i.intencao = Interesse.Intencao.AVISO_E_ESTUDO
+        if self.publicidade:
+            i.consente_publicidade_em, i.publicidade_descadastrada_em = agora, None
+        i.save()
+        self.delete()
+        return i
+
+
+class Interesse(models.Model):
+    """Quem confirmou que quer aviso de um concurso (SPEC-0002 §4)."""
+
+    class Intencao(models.TextChoices):
+        AVISO = "aviso", "Aviso do concurso"
+        AVISO_E_ESTUDO = "aviso_e_estudo", "Aviso e lista de espera do LexLearn"
+
+    token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+    email = models.EmailField()
+    concurso = models.ForeignKey(ConcursoPage, on_delete=models.CASCADE, related_name="interesses")
+    intencao = models.CharField(max_length=16, choices=Intencao.choices, default=Intencao.AVISO)
+    criado_em = models.DateTimeField(auto_now_add=True)
+    confirmado_em = models.DateTimeField()
+    descadastrado_em = models.DateTimeField(null=True, blank=True)
+    consente_publicidade_em = models.DateTimeField(null=True, blank=True)
+    publicidade_descadastrada_em = models.DateTimeField(null=True, blank=True)
+    estado_avisado = models.CharField(max_length=100, blank=True, editable=False,
+                                      help_text="ConcursoPage.estado_para_aviso do último aviso enviado.")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["email", "concurso"], name="interesse_unico_por_concurso")]
 
 
 class Cargo(Orderable):

@@ -146,6 +146,27 @@ LEXPUBLI_WEBHOOK_INTERNO = os.environ.get("LEXPUBLI_WEBHOOK_INTERNO",
 # o lançamento. Na produção, defina no .env.
 LEXPUBLI_LEXLEARN_URL = os.environ.get("LEXPUBLI_LEXLEARN_URL", "http://localhost:5175/")
 
+# --- Captura de interesse (SPEC-0002) -----------------------------------------
+# Desligada por padrão: coletar e-mail sem conseguir avisar é pior do que não
+# coletar (D6). Ligue só com o envio testado e o avisar_interessados no cron.
+LEXPUBLI_CAPTURA_INTERESSE = env_bool("LEXPUBLI_CAPTURA_INTERESSE", False)
+EMAIL_HOST = os.environ.get("LEXPUBLI_EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("LEXPUBLI_EMAIL_PORT") or 587)
+EMAIL_HOST_USER = os.environ.get("LEXPUBLI_EMAIL_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("LEXPUBLI_EMAIL_PASSWORD", "")
+EMAIL_USE_TLS = True
+EMAIL_TIMEOUT = 10
+DEFAULT_FROM_EMAIL = os.environ.get("LEXPUBLI_EMAIL_REMETENTE", "LexPubli <nao-responda@localhost>")
+EMAIL_BACKEND = f"django.core.mail.backends.{'smtp' if EMAIL_HOST else 'console'}.EmailBackend"
+if LEXPUBLI_CAPTURA_INTERESSE and not DEBUG and not (EMAIL_HOST and os.environ.get("LEXPUBLI_EMAIL_REMETENTE")):
+    raise ImproperlyConfigured("LEXPUBLI_CAPTURA_INTERESSE=1 exige LEXPUBLI_EMAIL_HOST e LEXPUBLI_EMAIL_REMETENTE")
+# Canais (D12): CANAL, nunca grupo. Só links; endereço vazio não aparece.
+LEXPUBLI_CANAIS = [(nome, url) for nome, url in [
+    ("Canal no WhatsApp", os.environ.get("LEXPUBLI_CANAL_WHATSAPP", "")),
+    ("Canal no Telegram", os.environ.get("LEXPUBLI_CANAL_TELEGRAM", "")),
+    ("Instagram", os.environ.get("LEXPUBLI_INSTAGRAM", "")),
+] if url]
+
 # --- Segurança ---------------------------------------------------------------
 # LEXPUBLI_HTTPS=1 quando o site é servido por HTTPS (proxy reverso na frente).
 LEXPUBLI_HTTPS = env_bool("LEXPUBLI_HTTPS", False)

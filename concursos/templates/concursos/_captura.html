@@ -1,0 +1,25 @@
+{% comment %} SPEC-0002: e-mail para o aviso deste concurso e os canais. Cada finalidade
+   tem a sua caixa, desmarcada (D9). Entrar num canal não passa pelo LexPubli (D12). {% endcomment %}
+{% if CAPTURA_INTERESSE or CANAIS %}
+<section class="captura" aria-labelledby="captura-titulo">
+  <h2 id="captura-titulo">Fique por dentro deste concurso</h2>
+  {% if CAPTURA_INTERESSE %}
+    <form method="post" action="{% url 'interesse_pedir' page.contest_slug %}">
+      {% csrf_token %}
+      <label for="captura-email">Informe seu e-mail e avisamos quando houver novidade em <strong>{{ page.title }}</strong>.</label>
+      <div class="captura-linha">
+        <input id="captura-email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="voce@exemplo.com">
+        <button class="botao" type="submit">Quero ser avisado</button>
+      </div>
+      <p class="captura-site" aria-hidden="true"><label>Deixe em branco <input name="site" tabindex="-1" autocomplete="off"></label></p>
+      <label class="captura-caixa"><input type="checkbox" name="estudo"> Quando o LexLearn abrir para este concurso, quero saber.</label>
+      <label class="captura-caixa"><input type="checkbox" name="publicidade"> Quero receber novidades e ofertas por e-mail.</label>
+      <p class="meta">Você confirma por um link e sai quando quiser, com um clique.</p>
+    </form>
+  {% endif %}
+  {% if CANAIS %}
+    <p>{% if CAPTURA_INTERESSE %}Prefere no celular?{% else %}Receba as novidades no celular.{% endif %} Siga o canal: só o LexPubli publica, e ninguém vê o seu número.</p>
+    {% include "concursos/_canais.html" %}
+  {% endif %}
+</section>
+{% endif %}
