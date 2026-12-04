@@ -202,6 +202,7 @@ As principais variáveis:
 | `LEXPUBLI_CHANGEDETECTION_URL` | Padrão `http://changedetection:5000` (dentro do compose) |
 | `LEXPUBLI_CAPTURA_INTERESSE` | `1` liga o formulário de aviso por e-mail (SPEC-0002). Exige `LEXPUBLI_EMAIL_HOST` e `LEXPUBLI_EMAIL_REMETENTE`, e o `avisar_interessados` no cron |
 | `LEXPUBLI_CANAL_WHATSAPP`, `LEXPUBLI_CANAL_TELEGRAM`, `LEXPUBLI_INSTAGRAM` | Links dos canais. Vazio = não aparece |
+| `LEXPUBLI_TELEGRAM_TOKEN` | Robô que posta as novidades no canal do Telegram (`publicar_novidades`, no cron). Vazio = não posta |
 
 ## Contratos e convenções
 

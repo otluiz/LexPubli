@@ -460,6 +460,20 @@ class ConcursoPage(Page):
                          radar["av"].sinal.tipo if radar else ""])
 
     @property
+    def linhas_do_estado(self) -> list[str]:
+        """O que se diz do concurso num aviso (e-mail, RSS e canais)."""
+        linhas = [f"Situação: {self.situacao}"]
+        if self.prazo_inscricoes:
+            linhas.append(self.prazo_inscricoes.capitalize())
+        if self.data_prova and self.situacao_classe != "prova-marcada":      # aí a situação já é a data
+            linhas.append(f"Prova em {self.data_prova:%d/%m/%Y}")
+        radar = self.radar()
+        if radar:
+            s = radar["av"].sinal
+            linhas.append(f"Documento oficial: {s.get_tipo_display()[4:]}, {s.rotulo_data} {s.data_documento:%d/%m/%Y}")
+        return linhas
+
+    @property
     def dias_para_prova(self) -> int | None:
         if not self.data_prova:
             return None
@@ -549,6 +563,28 @@ class Interesse(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["email", "concurso"], name="interesse_unico_por_concurso")]
+
+
+class Novidade(models.Model):
+    """Uma mudança de um concurso, para o RSS e os canais (concursos/novidades.py).
+    O texto é o do momento da mudança."""
+
+    concurso = models.ForeignKey(ConcursoPage, on_delete=models.CASCADE, related_name="novidades")
+    estado = models.CharField(max_length=100, help_text="ConcursoPage.estado_para_aviso")
+    titulo = models.CharField(max_length=255)
+    texto = models.TextField()
+    criada_em = models.DateTimeField(default=timezone.now, db_index=True)
+    telegram_em = models.DateTimeField(null=True, blank=True)
+
+    @property
+    def url(self) -> str:
+        from .eventos import _url_absoluta
+
+        return _url_absoluta(self.concurso)
+
+    @property
+    def mensagem(self) -> str:
+        return f"{self.titulo}\n\n{self.texto}\n\nDetalhes e fonte oficial:\n{self.url}"
 
 
 class Cargo(Orderable):

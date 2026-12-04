@@ -344,8 +344,10 @@
          aparecem assim que o endereço entrar no .env
    - [ ] Antes de ligar: página de política de privacidade, envio testado em
          provedores diferentes e avisar_interessados no cron
-   - [ ] Conteúdo do canal: feed RSS do portal e postagem automática das
-         novidades no canal do Telegram (API de bots, gratuita)
+   - [X] Conteúdo do canal (SPEC-0002 D15): RSS em /novidades.xml, post no
+         canal do Telegram e texto pronto para o WhatsApp no painel
+   - [ ] publicar_novidades no cron do gpu01; robô do Telegram só depois do
+         portal público em https
    - [ ] Dono do produto, para ligar a captura: domínio com SPF, DKIM e DMARC,
          serviço de envio de e-mail e os canais de WhatsApp e Telegram
 ** FEITO [#A] Página inicial e chamada ao LexLearn

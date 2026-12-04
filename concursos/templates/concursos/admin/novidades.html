@@ -1,0 +1,12 @@
+<section class="w-panel" aria-labelledby="novidades-canal">
+  <div class="w-panel__header">
+    <h2 class="w-panel__heading" id="novidades-canal">Texto pronto para o canal do WhatsApp ({{ novidades|length }})</h2>
+  </div>
+  <div class="w-panel__content">
+    <p>Novidades dos últimos 3 dias, a mais nova primeiro. Confira a página, copie e cole no canal.</p>
+    {% for n in novidades %}
+      <p><label for="novidade-{{ n.pk }}">{{ n.titulo }} · {{ n.criada_em|date:"d/m H:i" }}</label> (<a href="{{ n.concurso.url }}">ver a página</a>)</p>
+      <textarea id="novidade-{{ n.pk }}" rows="8" readonly>{{ n.mensagem }}</textarea>
+    {% endfor %}
+  </div>
+</section>

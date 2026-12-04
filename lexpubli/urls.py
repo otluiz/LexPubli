@@ -5,7 +5,7 @@ from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.contrib.sitemaps.views import sitemap
 from wagtail.documents import urls as wagtaildocs_urls
 
-from concursos import interesse, views
+from concursos import interesse, novidades, views
 
 urlpatterns = [
     path(settings.LEXPUBLI_ADMIN_PATH, include(wagtailadmin_urls)),
@@ -16,6 +16,7 @@ urlpatterns = [
     path("interesse/sair/<uuid:token>/ofertas/", interesse.sair, {"ofertas": True}, name="interesse_sair_ofertas"),
     path("interesse/<slug:slug>/", interesse.pedir, name="interesse_pedir"),
     path("interesse/<slug:slug>/enviado/", interesse.enviado, name="interesse_enviado"),
+    path("novidades.xml", novidades.NovidadesFeed(), name="novidades"),
     path("sitemap.xml", sitemap),
     path("robots.txt", views.robots_txt),
 ]

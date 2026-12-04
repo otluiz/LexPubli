@@ -245,3 +245,26 @@ def painel_sinal_de_outro_processo(request, panels):
     sinais = sinais_de_outro_processo()
     if sinais:
         panels.append(SinalDeOutroProcessoPanel(sinais))
+
+
+# --- Painel: texto pronto para o canal do WhatsApp -----------------------------
+# Canal do WhatsApp não tem API oficial de postagem: o curador copia e cola.
+class NovidadesPanel(SemDataDeProvaPanel):
+    order = 60
+
+    def __init__(self, novidades):
+        self.novidades = novidades
+
+    def render_html(self, parent_context=None):
+        from django.template.loader import render_to_string
+
+        return render_to_string("concursos/admin/novidades.html", {"novidades": self.novidades})
+
+
+@hooks.register("construct_homepage_panels")
+def painel_novidades(request, panels):
+    from .novidades import frescas
+
+    novidades = frescas()[::-1][:10]
+    if novidades:
+        panels.append(NovidadesPanel(novidades))
