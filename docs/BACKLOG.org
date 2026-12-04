@@ -278,8 +278,12 @@
          saiu nas notícias da Receita; o FAQ diz que a contratação da banca
          é sigilosa, então o PNCP pode nem mostrar)
    - [X] Pistas: o "(into)" do diff do changedetection duplicava a pista (04/12)
-   - [ ] Pistas: ruído do RSS. O Estratégia repete a categoria do post
-         ("Bancária (BB, CEF e Bancos Estaduais)"). Limpar o título
+   - [X] Pistas: ruído do RSS (04/12). A linha "autor, data, categorias,
+         corpo" é descartada: só o título vira pista. Era dela que vinham as
+         prefeituras erradas (Reserva, Rio Grande, São Paulo). Sai também o
+         material de estudo ("Cadernos de ...")
+   - [ ] Limpar no gpu01 as pistas antigas com esse ruído, depois do deploy
+         do #27 (~/Workspace/Lex/limpar_pistas.py; sem APAGAR=1 só simula)
    - [ ] Pistas sem órgão restantes (~1.440): quase todas estaduais e
          municipais (SP, PM, ICMS, Unesp, prefeituras). Resolvedor estadual
    - [X] Prefeituras na trilha fiscal e jurídica (ADR-0012 D2, 25/11):
