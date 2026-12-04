@@ -9,6 +9,7 @@
   <link rel="preload" href="{% static 'concursos/fontes/inter-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{% static 'concursos/fontes/fraunces-latin-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'concursos/site.css' %}">
+  <link rel="alternate" type="application/rss+xml" title="LexPubli: novidades dos concursos" href="{% url 'novidades' %}">
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -25,6 +26,7 @@
   {% block chamada %}<div class="conteudo">{% include "concursos/_chamada_lexlearn.html" %}</div>{% endblock %}
   <footer class="rodape">
     <p>As informações vêm de fontes oficiais, indicadas em cada página. Confira sempre o edital.</p>
+    <p>Receba as novidades: {% for nome, url in CANAIS %}<a href="{{ url }}" target="_blank" rel="noopener">{{ nome }}<span class="so-leitor"> (abre em nova aba)</span></a> · {% endfor %}<a href="{% url 'novidades' %}">RSS</a></p>
   </footer>
 </body>
 </html>

@@ -168,6 +168,17 @@ reafirmado pelo dono do produto em 04/12.
 - `origem` (D8), `telefone` e os campos do WhatsApp (D10) entram quando
   existirem o "Teste seus conhecimentos" e quem faça o contato.
 
+### D15 — O que alimenta o canal (04/12)
+
+- Cada mudança de um concurso vira uma `Novidade`, pela mesma regra do aviso
+  por e-mail. Dela saem o RSS (`/novidades.xml`), o post automático no canal do
+  Telegram e o texto que o curador cola no canal do WhatsApp (painel), que não
+  tem API oficial de postagem.
+- Só conteúdo do próprio portal, com link para a página e a fonte oficial.
+- A primeira rodada registra o que já está no ar sem postar. Depois, até 5
+  posts por rodada, e nada com mais de 3 dias.
+- O robô só publica: não lê nem guarda dado de quem segue o canal (D12).
+
 ---
 
 ## 4. Modelo de dados

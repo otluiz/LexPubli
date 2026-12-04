@@ -127,21 +127,12 @@ def sair(request, token, ofertas=False):
 
 # --- Disparo (D6): manage.py avisar_interessados ------------------------------
 def _aviso(i: Interesse) -> EmailMessage:
-    c, linhas = i.concurso, []
-    linhas.append(f"Situação: {c.situacao}")
-    if c.prazo_inscricoes:
-        linhas.append(c.prazo_inscricoes.capitalize())
-    if c.data_prova:
-        linhas.append(f"Prova em {c.data_prova:%d/%m/%Y}")
-    radar = c.radar()
-    if radar:
-        s = radar["av"].sinal
-        linhas.append(f"Documento oficial: {s.get_tipo_display()[4:]}, {s.rotulo_data} {s.data_documento:%d/%m/%Y}")
+    c = i.concurso
     sair_url = _link("interesse_sair", i.token)
     pe = f"Para não receber mais avisos deste concurso:\n{sair_url}\n"
     if i.consente_publicidade_em and not i.publicidade_descadastrada_em:
         pe += f"Para sair só das novidades e ofertas:\n{_link('interesse_sair_ofertas', i.token)}\n"
-    corpo = (f"Há novidade em: {c.title}\n\n" + "\n".join(linhas) +
+    corpo = (f"Há novidade em: {c.title}\n\n" + "\n".join(c.linhas_do_estado) +
              f"\n\nDetalhes e links oficiais:\n{_url_absoluta(c)}\n\n--\n{pe}")
     return EmailMessage(f"Novidade: {' '.join(c.title.split())}", corpo, to=[i.email], headers={
         "List-Unsubscribe": f"<{sair_url}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"})

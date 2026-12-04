@@ -161,9 +161,12 @@ EMAIL_BACKEND = f"django.core.mail.backends.{'smtp' if EMAIL_HOST else 'console'
 if LEXPUBLI_CAPTURA_INTERESSE and not DEBUG and not (EMAIL_HOST and os.environ.get("LEXPUBLI_EMAIL_REMETENTE")):
     raise ImproperlyConfigured("LEXPUBLI_CAPTURA_INTERESSE=1 exige LEXPUBLI_EMAIL_HOST e LEXPUBLI_EMAIL_REMETENTE")
 # Canais (D12): CANAL, nunca grupo. Só links; endereço vazio não aparece.
+LEXPUBLI_CANAL_TELEGRAM = os.environ.get("LEXPUBLI_CANAL_TELEGRAM", "")
+# Robô que posta no canal do Telegram (publicar_novidades). Vazio = não posta.
+LEXPUBLI_TELEGRAM_TOKEN = os.environ.get("LEXPUBLI_TELEGRAM_TOKEN", "")
 LEXPUBLI_CANAIS = [(nome, url) for nome, url in [
     ("Canal no WhatsApp", os.environ.get("LEXPUBLI_CANAL_WHATSAPP", "")),
-    ("Canal no Telegram", os.environ.get("LEXPUBLI_CANAL_TELEGRAM", "")),
+    ("Canal no Telegram", LEXPUBLI_CANAL_TELEGRAM),
     ("Instagram", os.environ.get("LEXPUBLI_INSTAGRAM", "")),
 ] if url]
 
