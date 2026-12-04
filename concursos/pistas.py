@@ -18,6 +18,8 @@ from django.utils import timezone
 
 log = logging.getLogger(__name__)
 RE_CONCURSO = re.compile(r"concurso|edital", re.I)
+# depoimento de aluno ("Aprovada em 3º lugar no concurso ISS X"): concurso que já passou
+RE_DEPOIMENTO = re.compile(r"\baprovad[oa] (?:em \d+\s*[°ºª]? lugar|no concurso)", re.I)
 RE_URL = re.compile(r"https?://[^\s<>\"')]+")
 PRAZO_DIAS = 30
 PNCP_INTERVALO_DIAS = 7            # um órgão é consultado no PNCP no máximo 1x por semana
@@ -31,8 +33,10 @@ def registrar(fonte, mensagem: str) -> int:
 
     novas = 0
     for linha in mensagem.splitlines():
-        linha = re.sub(r"^\s*\((?:added|changed|removed)\)\s*", "", linha).strip()
+        linha = re.sub(r"^\s*\((?:added|changed|into|removed)\)\s*", "", linha).strip()
         if len(linha) < 12 or not RE_CONCURSO.search(linha) or linha.startswith("watch_uuid"):
+            continue
+        if RE_DEPOIMENTO.search(linha):
             continue
         link = (RE_URL.findall(linha) or [""])[0]
         titulo = RE_URL.sub("", linha).strip(" -|·")[:300]

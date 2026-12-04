@@ -119,7 +119,21 @@ def test_site_de_concursos_nao_conta_como_fonte_oficial(client, exemplo, gran):
 def test_carregar_pistas(db):
     call_command("carregar_fontes", "P", stdout=StringIO())
     p = Fonte.objects.filter(tipo="pista")
-    assert p.count() == 4 and p.filter(ativa=True).count() == 3
+    assert p.count() == 6 and p.filter(ativa=True).count() == 5
+
+
+def test_pagina_de_iss_editada_no_lugar(gran):
+    # linhas reais das páginas de ISS do Estratégia e do Gran (04/12/2026)
+    diff = ("(changed) Concurso ISS Cascavel (PR)\n"
+            "(into) Concurso ISS Cascavel (PR)\n"
+            "(into) Concurso ISS BH (MG)\n"
+            "(added) Aprovada em 3º lugar no concurso ISS São Leopoldo para o cargo de Fiscal Tributário\n"
+            "(added) Aprovada no concurso ISS Divinópolis/MG: Fulana\n"
+            "(added) Concurso ISS Niterói: projeto aprovado em 1ª votação\n")
+    assert pistas.registrar(gran, diff) == 3
+    assert set(Pista.objects.values_list("titulo", "orgao__municipio")) == {
+        ("Concurso ISS Cascavel (PR)", "Cascavel"), ("Concurso ISS BH (MG)", "Belo Horizonte"),
+        ("Concurso ISS Niterói: projeto aprovado em 1ª votação", "Niterói")}
 
 
 # manchetes reais (Estratégia e Gran, 23/11/2026) que ficaram SEM órgão no gpu01

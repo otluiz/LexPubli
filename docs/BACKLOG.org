@@ -277,9 +277,9 @@
          "RFB — Concursos públicos" na onda A (o comunicado oficial da FGV
          saiu nas notícias da Receita; o FAQ diz que a contratação da banca
          é sigilosa, então o PNCP pode nem mostrar)
+   - [X] Pistas: o "(into)" do diff do changedetection duplicava a pista (04/12)
    - [ ] Pistas: ruído do RSS. O Estratégia repete a categoria do post
-         ("Bancária (BB, CEF e Bancos Estaduais)") e o diff do
-         changedetection traz "(into)" (pista duplicada). Limpar o título
+         ("Bancária (BB, CEF e Bancos Estaduais)"). Limpar o título
    - [ ] Pistas sem órgão restantes (~1.440): quase todas estaduais e
          municipais (SP, PM, ICMS, Unesp, prefeituras). Resolvedor estadual
    - [X] Prefeituras na trilha fiscal e jurídica (ADR-0012 D2, 25/11):
@@ -297,13 +297,18 @@
    - [ ] Fontes oficiais das Fazendas municipais do catálogo (onda C):
          página de concursos/notícias da Sefin/Semfaz das maiores, no
          changedetection
-   - [ ] PRÓXIMO (dono do produto, 25/11): pistas de ISS nos cursinhos.
-         Cadastrar como fonte de pista (não sinal, ADR-0008 §3) as páginas
-         de concursos ISS do Estratégia
-         (estrategiaconcursos.com.br/blog/concursos-iss/) e do Gran Cursos
-         (grancursosonline.com.br, cursos/notícias de ISS e fisco
-         municipal). Antes: rodar no gpu01 o medir_municipais.py (só
-         leitura) depois do deploy do #20 e conferir falso positivo
+   - [X] Pistas de ISS nos cursinhos (04/12): as páginas "Concursos ISS" do
+         Estratégia (o blog mudou para concursos.estrategia.com/portal; o
+         feed antigo redireciona e segue valendo) e do Gran entraram na onda
+         P, 1x/dia. Não há RSS por tema: são panoramas editados no lugar. Com
+         o texto real: "ISS BH" virou apelido e depoimento de aluno
+         ("Aprovada em 3º lugar no concurso ISS X") não vira pista
+   - [ ] Ativar no gpu01: carregar_fontes P + sincronizar_changedetection,
+         depois da medição abaixo. A 1ª checagem é só a linha de base: as
+         prefeituras que já estão nas páginas só viram pista quando o texto
+         delas mudar
+   - [ ] "ISS Vitória Santo Antão (PE)" (sem o "de") vira Vitória (ES): nome
+         único no catálogo não é conferido com a UF do título
    - [ ] Medir no gpu01 quantas pistas SEM_ORGAO viram prefeitura
          (script só leitura; resultado decide se libera "auditor fiscal
          de X" sem termo municipal)
@@ -312,12 +317,12 @@
          Paulo" virar a prefeitura. Rever se a medição mostrar perda
    - [ ] Anexo V do PLOA/LOA (anual)
 ** TODO [#A] RETOMAR AQUI (sessão de 25/11)
-   - [ ] Revisar e mergear o PR #19 (home em faixas) e o PR #20 (prefeituras);
-         nenhum tem migração. Deploy no gpu01 é feito pelo dono do produto
+   - [X] Mergear o PR #19 (home em faixas) e o PR #20 (prefeituras)
+   - [ ] Deploy dos dois no gpu01 (dono do produto); nenhum tem migração
    - [ ] Rodar no gpu01 a medição só leitura (cópia fora do repo em
          ~/Workspace/Lex/medir_municipais.py) e conferir falso positivo
-   - [ ] Depois: Estratégia e Gran Cursos como fontes de pista de ISS (ver
-         item "PRÓXIMO" na seção do radar)
+   - [X] Estratégia e Gran Cursos como fontes de pista de ISS (04/12; falta
+         ativar no gpu01, ver a seção do radar)
    - [ ] Decidir a proposta do CTA do LexLearn (seção Marketing)
 ** FEITO [#A] Página inicial e chamada ao LexLearn
    (13/10) A página inicial explica o portal e agrupa os concursos pela fase
