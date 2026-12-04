@@ -319,7 +319,7 @@
    - [ ] Anexo V do PLOA/LOA (anual)
 ** TODO [#A] RETOMAR AQUI (sessão de 04/12)
    ONDE PARAMOS (04/12, pausa do dono do produto). Próximos passos, em ordem:
-   1. [ ] Deploy do #34 no gpu01 (sem migração), depois do processar_pistas
+   1. [X] Deploy do #34 no gpu01 (04/12)
    2. [ ] Conferir as saídas do coletar_pncp (releitura do caderno) e do
           processar_pistas: Cascavel e Blumenau devem ter ganhado documento.
           Só então o lote 2 da carga de ISS, um lote por dia
