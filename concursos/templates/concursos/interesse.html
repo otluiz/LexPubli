@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags %}
+{% block title %}{{ titulo }} · LexPubli{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block chamada %}{% endblock %}
+{% block content %}
+  <h1>{{ titulo }}</h1>
+  <p>{{ texto }}</p>
+  {% if confirmar %}
+    <p><strong>{{ concurso.title }}</strong></p>
+    {% if pedido.estudo %}<p>Também avisaremos quando o LexLearn abrir para este concurso.</p>{% endif %}
+    {% if pedido.publicidade %}<p>Você também pediu novidades e ofertas por e-mail.</p>{% endif %}
+    <form method="post">{% csrf_token %}<button class="botao" type="submit">Confirmar</button></form>
+  {% endif %}
+  {% if canais and CANAIS %}
+    <h2>Enquanto isso, siga o LexPubli</h2>
+    {% include "concursos/_canais.html" %}
+  {% endif %}
+  {% if concurso %}<p><a href="{% pageurl concurso %}">Voltar para {{ concurso.title }}</a></p>{% endif %}
+{% endblock %}

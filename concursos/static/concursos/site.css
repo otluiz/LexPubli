@@ -310,6 +310,16 @@ a:hover { text-decoration: underline; }
 .iss .carreiras { margin-top: 12px; }
 .observadas { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 12px 0 0; padding: 0; }
 .observadas li { padding: 8px 14px; border: 1px dashed var(--borda); border-radius: 999px; color: var(--suave); font-size: .9rem; }
+.captura { margin: 26px 0; padding: 20px 22px; background: var(--cartao); border: 1px solid var(--borda);
+  border-left: 3px solid var(--sinal); border-radius: var(--raio-sm); box-shadow: var(--sombra); }
+.captura h2 { margin-top: 0; }
+.captura-linha { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.captura-linha input { flex: 1 1 240px; min-width: 0; padding: 12px 14px; font: inherit; color: var(--tinta);
+  background: var(--superficie); border: 1px solid var(--suave); border-radius: var(--raio-sm); }
+.captura-caixa { display: block; margin: 8px 0; }
+.captura-site { position: absolute; left: -9999px; }
+.captura .carreiras { margin-top: 12px; }
+.captura button, main form button.botao { border: 0; font-family: inherit; cursor: pointer; }
 .carreiras a:hover { border-color: var(--sereno); }
 .carreiras a[aria-current] { border-color: var(--sinal); background: rgba(255,140,66,.12); font-weight: 600; }
 

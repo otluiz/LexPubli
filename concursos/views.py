@@ -112,6 +112,7 @@ def robots_txt(request):
         "User-agent: *",
         f"Disallow: /{settings.LEXPUBLI_ADMIN_PATH}",
         "Disallow: /webhooks/",
+        "Disallow: /interesse/",
         f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}",
     ]
     return HttpResponse("\n".join(linhas) + "\n", content_type="text/plain")

@@ -338,9 +338,14 @@
          (~/Workspace/Lex/limpar_falsos_concursos.py)
    - [ ] Preencher a carreira dos concursos que o painel listar (é a que vai
          ao LexCorpus)
-   - [ ] PRÓXIMO: captura de e-mail por concurso (SPEC-0002, aceita em 04/12),
-         desligada por LEXPUBLI_CAPTURA_INTERESSE até o disparo funcionar (D6).
-         Ocupa o lugar do bloco forte do LexLearn (seção Marketing)
+   - [X] Captura de e-mail por concurso (SPEC-0002): formulário, confirmação,
+         aviso de mudança e descadastro, desligada por
+         LEXPUBLI_CAPTURA_INTERESSE. Os links dos canais não dependem dela:
+         aparecem assim que o endereço entrar no .env
+   - [ ] Antes de ligar: página de política de privacidade, envio testado em
+         provedores diferentes e avisar_interessados no cron
+   - [ ] Conteúdo do canal: feed RSS do portal e postagem automática das
+         novidades no canal do Telegram (API de bots, gratuita)
    - [ ] Dono do produto, para ligar a captura: domínio com SPF, DKIM e DMARC,
          serviço de envio de e-mail e os canais de WhatsApp e Telegram
 ** FEITO [#A] Página inicial e chamada ao LexLearn

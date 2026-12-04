@@ -156,6 +156,18 @@ canal, nunca grupo (D12), e nada nos cartões da home (D4).
 Razão: no fim da página pouca gente chega ao pedido. Canal em vez de grupo foi
 reafirmado pelo dono do produto em 04/12.
 
+### D14 — Ajustes da implementação (04/12)
+
+- O pedido não confirmado fica em `PedidoInteresse`, fora da lista, e é apagado
+  em 7 dias. `Interesse` só tem quem confirmou.
+- O link do e-mail abre uma página com o botão "Confirmar": antivírus de e-mail
+  abre links sozinho, e isso não é consentimento.
+- Nenhuma URL leva o e-mail, porque o servidor registra as URLs no log.
+- A questão do §7 foi resolvida por pessoa (`estado_avisado`), gravado depois
+  do envio. O aviso também sai quando o radar acha um documento mais forte.
+- `origem` (D8), `telefone` e os campos do WhatsApp (D10) entram quando
+  existirem o "Teste seus conhecimentos" e quem faça o contato.
+
 ---
 
 ## 4. Modelo de dados
