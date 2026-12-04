@@ -40,7 +40,7 @@ TRILHAS_MUNICIPAIS = {"fiscal_controle", "juridica"}     # o município que entr
 # o objeto precisa ser a REALIZAÇÃO de concurso para provimento de cargos
 RE_CONCURSO = re.compile(r"concurso\s+p[uú]blico", re.I)
 RE_REALIZACAO = re.compile(
-    r"provimento|cargos?\b|organiza[cç][aã]o|realiza[cç][aã]o|planejamento|execu[cç][aã]o|"
+    r"provimento|cargos?\b|operacionaliza|organiza[cç][aã]o|realiza[cç][aã]o|planejamento|execu[cç][aã]o|"
     r"banca|elabora[cç][aã]o (?:e aplica[cç][aã]o )?de provas", re.I)
 RE_FORA = re.compile(
     r"arquitet|urban[ií]stic|projeto (?:de|executivo)|pr[eê]mi|fotogr|liter[aá]ri|"
@@ -51,6 +51,10 @@ RE_FORA = re.compile(
     r"servi[cç]os t[eé]cnicos especializados para capacita", re.I)
 # a universidade que REALIZA o concurso de uma prefeitura não é o órgão do concurso
 RE_PARA_TERCEIRO = re.compile(r"concurso p[uú]blico para (?:a |o )?(?:prefeitura|munic[ií]pio|c[aâ]mara)", re.I)
+
+RE_PREFEITURA = re.compile(r"municipio d|prefeitura")          # a câmara e as autarquias têm outro concurso
+RE_OUTRA_CARREIRA = re.compile(r"professor|magisterio|docente|guarda (?:civil|municipal)|agentes? comunitari|"
+                               r"\bmedic[oa]s?\b|enferm|estagi")
 
 
 def e_concurso_publico(objeto: str) -> bool:
@@ -247,6 +251,21 @@ def orgao_do_achado(a: Achado, rel: Relatorio | None = None):
     return orgao
 
 
+def _com_pista_fiscal(a: Achado) -> bool:
+    """O contrato da prefeitura quase nunca cita o cargo ("operacionalização de
+    Concurso Público"). Quando um site de concursos já aponta ISS naquele
+    município, o contrato genérico é o documento que a pista procurava."""
+    from .models import Pista
+    from .orgaos import _plano
+    from .trilhas import RE_FISCAL_OBJETO
+
+    if not a.ibge or not RE_PREFEITURA.match(_plano(a.razao)) or RE_OUTRA_CARREIRA.search(_plano(a.objeto)):
+        return False
+    titulos = (Pista.objects.filter(chave_orgao=f"MUN{a.ibge}", detectada_em__date__gte=a.data - timedelta(days=365))
+               .exclude(status=Pista.Status.EXPIRADA).values_list("titulo", flat=True))
+    return any(RE_FISCAL_OBJETO.search(_plano(t)) for t in titulos)
+
+
 def gravar(a: Achado, rel: Relatorio):
     """Filtra e grava UMA publicação como Sinal. Devolve o Orgao tocado (sinal
     novo) ou None."""
@@ -255,8 +274,9 @@ def gravar(a: Achado, rel: Relatorio):
 
     if not e_concurso_publico(a.objeto) or de_terceiro(a.razao, a.objeto):
         return None
-    if a.esfera not in ESFERAS and not TRILHAS_MUNICIPAIS & set(trilhas(a.razao, a.unidade, a.objeto)):
-        rel.municipais += 1          # municipal fora das trilhas fiscal e jurídica: só contado
+    if (a.esfera not in ESFERAS and not TRILHAS_MUNICIPAIS & set(trilhas(a.razao, a.unidade, a.objeto))
+            and not _com_pista_fiscal(a)):
+        rel.municipais += 1          # municipal fora das trilhas e sem pista de ISS: só contado
         return None
     orgao = orgao_do_achado(a, rel)
     resumo = re.sub(r"\s+", " ", a.objeto).strip()

@@ -210,3 +210,20 @@ def test_pista_sem_orgao_recente_ganha_segunda_chance(gran):
     assert dupla.chave_orgao == "PF"
     # a mensagem repetida do RSS não duplica a pista reavaliada
     assert pistas.registrar(gran, f"(added) {titulo}\n") == 0
+
+
+def test_queda_do_pncp_nao_perde_a_busca(gran):
+    pistas.registrar(gran, RSS)
+    Orgao.objects.filter(sigla="TRT8").update(cnpj="02390435000115")
+    trt8 = Pista.objects.filter(chave_orgao="TRT8")
+    caiu = lambda *a, **k: pncp.Relatorio(erro="tempo esgotado")
+    assert pistas.processar(cliente_cd=CdFalso(), pncp_por_orgao=caiu)["adiadas"] == 1
+    assert trt8.get().status == "a_buscar" and trt8.get().buscada_em is None
+    consultas = []
+    pistas.processar(cliente_cd=CdFalso(),
+                     pncp_por_orgao=lambda cnpj, hoje: consultas.append(cnpj) or pncp.Relatorio())
+    assert consultas == ["02390435000115"] and trt8.get().status == "aguardando"
+    # com mais de 30 dias, desiste em vez de tentar para sempre
+    trt8.update(status="a_buscar", buscada_em=None, detectada_em=timezone.now() - timedelta(days=31))
+    pistas.processar(cliente_cd=CdFalso(), pncp_por_orgao=caiu)
+    assert trt8.get().status == "expirada"

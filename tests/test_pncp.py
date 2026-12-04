@@ -243,3 +243,23 @@ def test_unidade_so_decide_quando_a_razao_social_nao_resolve(db, exemplo):
     pncp.coletar(dias=1, hoje=date(2026, 10, 13), get=PncpFalso(contratos=[x]), pausa=0)
     assert Orgao.objects.get(cnpj="02390435000115").sinais.count() == 1
     assert not Orgao.objects.filter(sigla="PF").exists()
+
+
+@pytest.mark.parametrize("razao,objeto,ibge,entra", [
+    ("MUNICIPIO DE CASCAVEL", "Serviços de operacionalização de Concurso Público.", "4104808", True),
+    ("MUNICIPIO DE CASCAVEL", "Organização de concurso público para o cargo de professor", "4104808", False),
+    ("CAMARA MUNICIPAL DE CASCAVEL", "Organização de concurso público", "4104808", False),
+    ("MUNICIPIO DE TOLEDO", "Organização de concurso público", "4127700", False),         # sem pista
+])
+def test_contrato_generico_da_prefeitura_entra_so_com_pista_de_iss(db, exemplo, razao, objeto, ibge, entra):
+    from concursos.models import Pista
+    from concursos.orgaos import orgao_da_chave
+
+    Pista.objects.create(titulo="Concurso ISS Cascavel (PR)", chave_orgao="MUN4104808", chave_dedup="c",
+                         orgao=orgao_da_chave("MUN4104808", criar=True), status="aguardando")
+    c = contrato(esfera="M", cnpj="76208867000107", razao=razao, objeto=objeto)
+    c["unidadeOrgao"] = {"ufSigla": "PR", "municipioNome": "Cascavel", "codigoIbge": ibge}
+    rel = pncp.por_orgao("76208867000107", hoje=date(2026, 12, 4), get=PncpFalso(contratos=[c]), pausa=0)
+    assert bool(rel.sinais) is entra and rel.municipais == int(not entra)
+    if entra:
+        assert Sinal.objects.get().orgao == Pista.objects.get().orgao
