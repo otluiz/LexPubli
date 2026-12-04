@@ -129,6 +129,37 @@ def test_clicar_no_estado_filtra_a_lista_e_agrupa_por_estado(client, exemplo):
     assert "Sefaz-AL" in client.get("/?uf=XX").content.decode()        # UF sem concurso: lista inteira
 
 
+def test_filtro_por_carreira_combina_com_o_estado(client, exemplo):
+    from concursos.models import ConcursoPage, ConcursosIndexPage, Orgao
+
+    indice = ConcursosIndexPage.objects.get()
+    c = _publicar(indice, "seap-2027", "Seap 2027", 4)               # o exemplo (Sefaz-AL) é fiscal
+    Orgao.objects.filter(pk=c.orgao_id).update(uf="PR")
+    ConcursoPage.objects.filter(pk=c.pk).update(carreira="policial")
+    lista = lambda url: (h := client.get(url).content.decode())[h.index('id="concursos"'):]
+    tudo = lista("/")
+    assert 'href="?carreira=fiscal#concursos">Fiscal (1)</a>' in tudo and "Policial (1)" in tudo
+    fiscal = client.get("/?carreira=fiscal").content.decode()
+    assert "da carreira <strong>Fiscal</strong>" in fiscal
+    assert "Sefaz-AL" in lista("/?carreira=fiscal") and "Seap 2027" not in lista("/?carreira=fiscal")
+    assert "?carreira=fiscal&amp;uf=AL#concursos" in fiscal and "uf=PR" not in fiscal     # o mapa acompanha
+    junto = lista("/?carreira=policial&uf=PR")
+    assert "Seap 2027" in junto and "de <strong>Paraná</strong> da carreira <strong>Policial</strong>" in junto
+    assert "Sefaz-AL" in lista("/?carreira=xx") and "Seap 2027" in lista("/?carreira=xx")
+
+
+def test_painel_lista_concurso_sem_carreira(client, exemplo, django_user_model):
+    from django.conf import settings
+
+    from concursos.models import ConcursoPage
+
+    client.force_login(django_user_model.objects.create_superuser("adm", "a@x.br", "s"))
+    admin = f"/{settings.LEXPUBLI_ADMIN_PATH}"
+    assert "Concursos sem carreira" not in client.get(admin).content.decode()
+    ConcursoPage.objects.update(carreira="")
+    assert "Concursos sem carreira (1)" in client.get(admin).content.decode()
+
+
 def test_estados_por_regiao_nacional_primeiro():
     from types import SimpleNamespace as N
 

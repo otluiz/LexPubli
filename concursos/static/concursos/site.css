@@ -303,6 +303,11 @@ a:hover { text-decoration: underline; }
 .filtro-uf { margin: 30px 0 0; padding: 10px 14px; border-radius: var(--raio-sm);
   background: rgba(255,140,66,.08); border: 1px solid var(--sinal); }
 .filtro-uf a { margin-left: 6px; }
+.carreiras { display: flex; flex-wrap: wrap; gap: 8px; margin: 30px 0 0; }
+.carreiras a { padding: 8px 14px; border: 1px solid var(--borda); border-radius: 999px;
+  background: var(--cartao); color: var(--tinta); font-size: .9rem; text-decoration: none; }
+.carreiras a:hover { border-color: var(--sereno); }
+.carreiras a[aria-current] { border-color: var(--sinal); background: rgba(255,140,66,.12); font-weight: 600; }
 
 .lista { list-style: none; padding: 0; margin: 0;
   display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }

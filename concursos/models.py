@@ -261,14 +261,24 @@ class ConcursosIndexPage(Page):
         from .radar_vivo import JANELA_DIAS, estados, pontos
         ctx["radar_pontos"] = pontos(concursos)
         ctx["radar_janela"] = JANELA_DIAS
+        # ?carreira=fiscal filtra a lista e o mapa, e combina com o estado
+        carreira = request.GET.get("carreira", "").lower()
+        carreira = carreira if any(c.carreira == carreira for c in concursos) else ""
+        da_carreira = [c for c in concursos if not carreira or c.carreira == carreira]
         # clicar num estado do mapa filtra a lista (?uf=PE; ?uf=BR é o nacional)
-        contagem = Counter(c.orgao.lugar for c in concursos)
+        contagem = Counter(c.orgao.lugar for c in da_carreira)
         uf = request.GET.get("uf", "").upper()
         uf = uf if uf in contagem else ""
         ctx["mapa_estados"] = estados(contagem, uf)
         ctx["nacionais"], ctx["uf_ativa"] = contagem.get("BR", 0), uf
         ctx["uf_ativa_nome"] = "Nacional" if uf == "BR" else ESTADO.get(uf, "")
-        lista = [c for c in concursos if not uf or c.orgao.lugar == uf]
+        lista = [c for c in da_carreira if not uf or c.orgao.lugar == uf]
+        por_carreira = Counter(c.carreira for c in concursos if not uf or c.orgao.lugar == uf)
+        # "Fiscal (Sefaz, Receita)" é a ajuda do curador; no portal, só "Fiscal"
+        ctx["carreiras"] = [(valor, rotulo.split(" (")[0], por_carreira[valor])
+                            for valor, rotulo in Carreira.choices if por_carreira[valor]]
+        ctx["carreira_ativa"] = carreira
+        ctx["carreira_ativa_nome"] = Carreira(carreira).label.split(" (")[0] if carreira else ""
         ctx["grupos"] = []
         for chave, titulo, situacoes in self.GRUPOS:
             do_grupo = [c for c in lista if c.situacao_classe in situacoes]

@@ -137,6 +137,7 @@ def aplicar(orgao, hoje: date | None = None):
     Sem nenhuma página, e com força 4 ou mais, cria e publica a chamada com o
     sinal mais forte, mais os do mesmo processo e os sem processo. Uma página
     Prevista sobe para Autorizada quando os sinais DELA chegam à força 4.
+    O título que o radar criou acompanha o sinal mais forte.
     Nunca rebaixa nem mexe no que o curador escreveu.
     """
     from .models import ConcursoPage
@@ -179,6 +180,15 @@ def aplicar(orgao, hoje: date | None = None):
     return chamada
 
 
+# o título diz o que o documento prova: licitação da banca não é "concurso autorizado"
+FASE_NO_TITULO = {"autorizacao": "concurso autorizado", "comissao": "comissão formada",
+                  "licitacao_banca": "banca em licitação", "banca_contratada": "banca contratada"}
+
+
+def _titulo(orgao, ano, tipo) -> str:
+    return f"{orgao.sigla or orgao.nome_com_estado} {ano}: {FASE_NO_TITULO.get(tipo, 'concurso previsto')}"
+
+
 def _nova_chamada(orgao, av, sinais):
     from .models import ConcursoPage, ConcursosIndexPage, StatusConcurso
 
@@ -190,14 +200,15 @@ def _nova_chamada(orgao, av, sinais):
         return None      # já há concurso do órgão naquele ano: decisão do curador
     banca = next((s.banca for s in sinais if s.banca_id), None)
     chamada = ConcursoPage(
-        title=f"{orgao.sigla or orgao.nome_com_estado} {ano}: concurso autorizado",
+        title=f"{orgao.sigla or orgao.nome_com_estado} {ano}",      # vira o endereço, que não muda com a fase
         orgao=orgao, banca=banca, ano=ano, status=StatusConcurso.AUTORIZADO,
         fonte_url=av.sinal.documento_url,
         resumo=f"<p>{av.sinal.resumo}</p>",
-        search_description=f"{orgao.nome_com_estado}: concurso autorizado. Previsão do edital e "
+        search_description=f"{orgao.nome_com_estado}: concurso {ano} no radar. Previsão do edital e "
                            "documentos oficiais.",
     )
     indice.add_child(instance=chamada)
+    chamada.title = _titulo(orgao, ano, av.sinal.tipo)
     chamada.save_revision().publish()
     return chamada
 
@@ -206,8 +217,14 @@ def _subir_status(pagina, hoje):
     from .models import StatusConcurso
 
     av = avaliar(pagina.sinais.all(), hoje)
-    if av and av.forca >= forca("autorizacao") and pagina.status == StatusConcurso.PREVISTO:
-        pagina.status = StatusConcurso.AUTORIZADO
+    if not av or av.forca < forca("autorizacao") or pagina.status not in STATUS_DO_RADAR:
+        return
+    antes = pagina.status, pagina.title
+    pagina.status = StatusConcurso.AUTORIZADO
+    # só o título que o próprio radar escreveu acompanha a fase; o do curador fica
+    if pagina.title in {_titulo(pagina.orgao, pagina.ano, t) for t in FASE_NO_TITULO}:
+        pagina.title = _titulo(pagina.orgao, pagina.ano, av.sinal.tipo)
+    if (pagina.status, pagina.title) != antes:
         pagina.save_revision().publish()
 
 

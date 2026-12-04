@@ -1,0 +1,13 @@
+<section class="w-panel" aria-labelledby="sem-carreira">
+  <div class="w-panel__header">
+    <h2 class="w-panel__heading" id="sem-carreira">Concursos sem carreira ({{ concursos|length }})</h2>
+  </div>
+  <div class="w-panel__content">
+    <p>Sem a carreira, estes concursos não aparecem no filtro por carreira do portal. Abra a página e preencha o campo <strong>Carreira</strong>.</p>
+    <ul>
+      {% for c in concursos %}
+        <li><a href="{% url 'wagtailadmin_pages:edit' c.pk %}">{{ c.title }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>

@@ -1,6 +1,6 @@
 # SPEC-0002 — Captura de interesse por concurso
 
-- **Status:** proposta
+- **Status:** aceita em 2026-12-04 pelo dono do produto, com a D13
 - **Data:** 2026-11-10
 - **Revisada:** 2026-12-02 (D8 a D12: captura depois do "Teste seus conhecimentos", telefone opcional, canais de WhatsApp e Telegram; ADR-0015 D8 revisada)
 - **Substitui:** a versão anterior da SPEC-0002 ("Home do LexPubli" / "Caminho de conversão do portal"), que está na `main` e deve ser removida no mesmo commit.
@@ -144,6 +144,17 @@ Razão: a mesma da D5. O rótulo não promete mais do que o outro lado entrega.
 Razão: o canal entrega a novidade sem que o projeto precise guardar dado
 nenhum. É a forma mais barata e mais segura de estar no aplicativo que o
 candidato já usa.
+
+### D13 — O formulário fica logo abaixo do resumo (04/12)
+
+Revisa a D1 e a D8 só na posição: o bloco sai do fim do conteúdo e vai para
+logo abaixo do resumo do concurso. Depois do envio, uma segunda página pede a
+confirmação por e-mail e mostra os links dos canais (D12) e, quando existirem,
+os das redes sociais. Link sem endereço configurado não aparece. Continua
+canal, nunca grupo (D12), e nada nos cartões da home (D4).
+
+Razão: no fim da página pouca gente chega ao pedido. Canal em vez de grupo foi
+reafirmado pelo dono do produto em 04/12.
 
 ---
 
