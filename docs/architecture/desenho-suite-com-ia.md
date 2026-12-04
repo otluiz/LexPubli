@@ -81,12 +81,8 @@ flowchart LR
 
 ## O que ainda não está decidido
 
-- **Onde roda o agente Divulgar.** O Ollama do gpu01 é do LexLearn, e um
-  agente do lado público usando essa GPU seria o lado público tocando o
-  núcleo. Palpite: na VM borda, com um modelo pequeno em CPU. Precisa de ADR
-  antes do primeiro agente.
-- **A regra "cada agente no seu perímetro" ainda não é ADR.** Ela decorre do
-  ADR-0005 e do ADR-0012_LL, mas vale escrevê-la como ADR próprio quando o
-  primeiro agente for construído.
+- **Onde roda o agente Divulgar** e **a regra "cada agente no seu
+  perímetro"**: propostas na ADR-0019 (VM de agentes na rede do LexPubli,
+  modelo local em CPU, API externa só como exceção medida para o Atender).
 - O `ARQUITETURA-DA-SUITE.md`, fora dos repositórios, deve apontar para este
   desenho.

@@ -1,0 +1,180 @@
+<!-- Arquivo:  docs/architecture/decisions/ADR-0019-agentes-do-lado-publico.md
+     Função:   transforma em decisão a regra "cada agente no seu perímetro"
+               do desenho da suíte e diz onde rodam os agentes do lado
+               público (Divulgar e Atender) e o modelo de linguagem que eles
+               usam: uma VM de agentes na rede do LexPubli, com modelo local
+               em CPU; API externa só como exceção medida para o Atender. -->
+
+# ADR-0019: Agentes do lado público e o modelo que eles usam
+
+- Status: **Proposto**
+- Data: 2026-12-03
+- Autor: Prof. Othon Luiz
+- Relacionados: ADR-0005 (fronteira com o LexLearn), ADR-0006 (isolamento
+  físico no gpu01; VM e rede do LexPubli), ADR-0015 (vitrine), ADR-0018
+  (atendente no WhatsApp), SPEC-0002 (D9: dados de lead), SPEC-0004
+  (boletim), `desenho-suite-com-ia.md`; no LexLearn, ADR-0004_LL e
+  ADR-0008_LL (um modelo por vez no gpu01), ADR-0012_LL (isolamento) e
+  ADR-0014_LL (VMs no gpu01)
+
+## Contexto
+
+O desenho da suíte (`desenho-suite-com-ia.md`, 02/12) põe dois agentes do
+lado público: **Divulgar** (agora) e **Atender** (depois, ADR-0018). Ele
+deixa duas coisas em aberto:
+
+1. a regra "cada agente roda e lê só do seu lado" ainda não é ADR;
+2. onde roda o modelo desses agentes. O Ollama do gpu01 é do LexLearn, roda
+   um modelo por vez e não atende agente do lado público (ADR-0004_LL,
+   ADR-0008_LL). Um agente público usando essa GPU seria o lado exposto
+   tocando o núcleo.
+
+O palpite do desenho era "na VM borda, com um modelo pequeno em CPU". Esta
+ADR decide.
+
+O que se sabe da máquina (ADR-0006): Xeon E5-2695 v4 (18 núcleos, 36
+threads), 62 GiB de RAM, sem GPU para o lado público. A VM do LexPubli
+tem, como sugestão inicial, 4 vCPU e 6 GiB, e roda portal, worker, banco e
+fila.
+
+Os dois agentes pedem coisas diferentes:
+
+| | Divulgar | Atender |
+|---|---|---|
+| O que faz | rascunho de post, boletim, texto de vitrine | responde ao candidato no WhatsApp |
+| Quem vê antes | uma pessoa aprova tudo | ninguém: responde na hora (ADR-0018) |
+| Pressa | nenhuma | segundos |
+| Dados que entram no prompt | só dado público | a mensagem de uma pessoa, mais dado público |
+
+## Decisões
+
+### D1: Cada agente no seu perímetro
+
+Vale para qualquer agente da suíte, de agora em diante:
+
+1. **Um agente pertence a um lado só:** LexPubli (público), LexCorpus ou
+   LexLearn (núcleo).
+2. **Roda numa máquina do seu lado** e **lê só dados do seu lado.**
+3. **Nenhuma ferramenta, MCP ou credencial alcança dois lados.** Um agente
+   com acesso aos dois seria o canal LexLearn → LexPubli que a ADR-0005 e a
+   ADR-0012_LL recusam.
+4. **O que ele produz sai por uma pessoa**, como rascunho no painel. A única
+   exceção é a resposta do Atender, que sai sozinha sob as regras da
+   ADR-0018 (escopo fechado, só dado do banco com link, pessoa para o
+   jurídico).
+5. **Dado de lead não entra em prompt.** Lista de e-mails e telefones da
+   SPEC-0002 não é contexto de agente. O Atender vê só a mensagem de quem
+   escreveu.
+
+### D2: Uma VM de agentes, na rede do LexPubli
+
+- Os agentes do lado público rodam numa **VM própria**, na mesma rede
+  isolada da VM do LexPubli (ADR-0006 §3), e não dentro dela.
+- **Por que separada:** o modelo disputa CPU e memória, e a VM do portal é
+  a que está na internet. Separar evita que um pico do modelo derrube o
+  portal e que o runtime do modelo aumente a superfície da VM exposta.
+- A VM de agentes roda o **n8n** (ADR-0018 D1) e o **runtime do modelo**
+  (D3). Não tem porta aberta para a internet: o WhatsApp chega pelo webhook
+  da API oficial, publicado pelo mesmo túnel de saída da ADR-0006 §4.
+- **O que ela alcança no LexPubli:** o endpoint somente leitura dos dados
+  públicos (ADR-0018 D5) e um endpoint que **só cria rascunho** no painel,
+  para o Divulgar. Nenhum acesso direto ao PostgreSQL do portal.
+- **O que ela não alcança:** nada do lado do LexLearn. A regra de rede da
+  ADR-0006 (conexão entre as redes só parte do lado do LexLearn) continua
+  igual.
+- **Recursos iniciais:** 6 vCPU e 12 GiB, com limite de CPU no libvirt para
+  não competir com o núcleo. O número final sai da medição da D5 e precisa
+  caber no orçamento de máquina da ADR-0014_LL.
+
+### D3: Modelo local, pequeno, em CPU, como padrão
+
+- Os dois agentes usam por padrão um **modelo aberto pequeno, quantizado,
+  rodando em CPU** na VM de agentes. Qual modelo exatamente se escolhe na
+  medição da D5, e a troca é de configuração, não de código.
+- **Por quê:**
+  - **os dados ficam em casa:** a mensagem do candidato não sai da
+    máquina, e não há transferência internacional de dado pessoal;
+  - **custo fixo:** não cresce com o número de conversas;
+  - **sem dependência** de preço, política ou disponibilidade de terceiro;
+  - **o modelo não precisa saber nada:** pela ADR-0018 D3, todo dado vem do
+    banco. Ele só redige. Isso cabe num modelo pequeno.
+- **Nunca o Ollama do gpu01** (ADR-0004_LL, ADR-0008_LL, D1).
+
+### D4: API externa, só como exceção medida para o Atender
+
+Se o modelo local reprovar na D5 **para o Atender**, pode-se usar o modelo
+de um provedor externo, nestas condições:
+
+1. só depois de a medição mostrar a reprovação, registrada;
+2. no prompt vão **a mensagem do candidato e os trechos públicos**
+   consultados, nunca o telefone nem outro dado de cadastro;
+3. o provedor tem contrato de tratamento de dados, não usa as conversas
+   para treinar e cumpre as regras da LGPD para transferência
+   internacional;
+4. a primeira mensagem ao candidato (ADR-0018 D7) diz que um serviço
+   externo processa a conversa;
+5. o **Divulgar continua local**: ele não tem pressa, e tudo o que escreve
+   passa por uma pessoa.
+
+### D5: Medir antes de escolher
+
+Antes do primeiro agente ir ao ar:
+
+- **Conjunto de teste:** 50 perguntas de candidato, com as respostas
+  certas tiradas do banco (concursos, prazos, vitrine, lista de espera) e
+  algumas fora do escopo e jurídicas, que devem ir para uma pessoa.
+- **Critérios para o Atender:**
+  - **nenhum dado inventado:** data, prazo, valor ou vaga que não está no
+    banco reprova o modelo, mesmo que seja uma vez;
+  - todas as respostas com dado de concurso trazem o link oficial;
+  - todas as perguntas jurídicas e fora do escopo são desviadas;
+  - **tempo de resposta:** meta inicial de 15 segundos no p95, calibrável.
+- **Critério para o Divulgar:** a pessoa que aprova os rascunhos aproveita
+  a maioria sem reescrever. Não há meta de tempo.
+- O resultado fica registrado nesta ADR, com o modelo e a data.
+
+### D6: Fase zero, sem modelo
+
+Enquanto a D5 não passar, o Atender pode ir ao ar **sem modelo**: menu de
+opções e respostas montadas por modelo de texto a partir do banco, mais a
+passagem para uma pessoa. É mais pobre, mas não inventa nada e já usa a API
+oficial, o número e o endpoint.
+
+## Consequências
+
+**Positivas.** A regra do perímetro vira decisão e passa a valer para todo
+agente novo. O lado público ganha IA sem tocar a GPU do núcleo. A conversa
+do candidato fica na máquina do projeto por padrão.
+
+**Negativas.** Mais uma VM para operar. Modelo pequeno em CPU redige pior e
+mais devagar que um modelo grande. O endpoint de rascunho é mais uma porta
+de escrita no portal, ainda que restrita. A máquina passa a dividir CPU e
+memória entre núcleo, portal e agentes.
+
+**Riscos.** A fase zero e o modelo local podem frustrar quem espera
+conversa fluente. Mitigação: a passagem para uma pessoa e a D4, se a
+medição justificar.
+
+## Alternativas consideradas
+
+- **Usar o Ollama do gpu01.** Melhor modelo e mais rápido, mas é o lado
+  público tocando o núcleo e disputando o único modelo carregado.
+  Rejeitada (ADR-0004_LL, ADR-0008_LL, D1).
+- **Rodar o modelo dentro da VM do portal.** Uma VM a menos, mas o modelo
+  disputa recursos com o portal e aumenta a superfície da VM que está na
+  internet. Rejeitada pela D2.
+- **API externa como padrão.** Melhor redação desde o primeiro dia, mas
+  manda a conversa do candidato para fora, cobra por conversa e cria
+  dependência. Fica só como exceção medida (D4).
+- **Uma GPU pequena para o lado público.** Resolveria a velocidade, mas o
+  único slot de GPU da placa está com o núcleo, e é compra antes de medir.
+  Reavaliar depois da D5, se o CPU não der conta.
+
+## Ordem de implementação
+
+1. Alinhar com a ADR-0014_LL o espaço da VM de agentes na máquina.
+2. Criar a VM de agentes na rede do LexPubli, com n8n e o runtime do modelo.
+3. Endpoint somente leitura e endpoint de rascunho no portal.
+4. Conjunto de teste e medição (D5), com dois ou três modelos candidatos.
+5. Divulgar com o modelo escolhido.
+6. Atender: fase zero (D6) e, se a D5 passar, com modelo.
