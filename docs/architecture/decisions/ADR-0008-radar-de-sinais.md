@@ -93,6 +93,12 @@ Eles especulam muito. Por isso:
 - deles guardam-se só o título, o link e a data, para auditoria. O texto
   não é copiado nem republicado.
 
+> **Nota de 04/12/2026 (pedido do dono do produto):** o botão "ISS" da home
+> lista, em "ISS em observação", as prefeituras com pista fiscal viva e sem
+> concurso no portal. Aparecem só o nome e a UF, sem página, sem link e sem
+> nota, com o aviso de que ainda não há documento oficial. A pista continua
+> não sendo sinal, e a prefeitura sai da lista quando a pista expira.
+
 ### 4. Sinais com fonte estruturada, coletados direto
 
 - **Licitação e contratação da banca (forças 6 e 7):** o PNCP tem API pública

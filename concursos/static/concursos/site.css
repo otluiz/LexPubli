@@ -306,6 +306,10 @@ a:hover { text-decoration: underline; }
 .carreiras { display: flex; flex-wrap: wrap; gap: 8px; margin: 30px 0 0; }
 .carreiras a { padding: 8px 14px; border: 1px solid var(--borda); border-radius: 999px;
   background: var(--cartao); color: var(--tinta); font-size: .9rem; text-decoration: none; }
+.iss h2 { margin: 30px 0 0; }
+.iss .carreiras { margin-top: 12px; }
+.observadas { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 12px 0 0; padding: 0; }
+.observadas li { padding: 8px 14px; border: 1px dashed var(--borda); border-radius: 999px; color: var(--suave); font-size: .9rem; }
 .carreiras a:hover { border-color: var(--sereno); }
 .carreiras a[aria-current] { border-color: var(--sinal); background: rgba(255,140,66,.12); font-weight: 600; }
 

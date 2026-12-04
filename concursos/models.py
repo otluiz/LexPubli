@@ -19,7 +19,7 @@ from wagtail.fields import RichTextField
 from wagtail.models import Orderable, Page
 from wagtail.search import index
 
-from .trilhas import INSTITUTOS, UNIVERSIDADES, areas
+from .trilhas import CONSELHOS, INSTITUTOS, ISS, PREFEITURAS, UNIVERSIDADES, areas
 from .util import dominio_oficial, slug_lex, uuid7
 
 
@@ -185,8 +185,9 @@ class Carreira(models.TextChoices):
 
 
 # os botões da home: "Fiscal (Sefaz, Receita)" é a ajuda do curador; no portal, só "Fiscal"
-NOME_DA_AREA = {valor: rotulo.split(" (")[0] for valor, rotulo in Carreira.choices} | {
-    INSTITUTOS: "Institutos Federais", UNIVERSIDADES: "Universidades Federais"}
+NOME_DA_AREA = {ISS: "Municipais (ISS)"} | {valor: rotulo.split(" (")[0] for valor, rotulo in Carreira.choices} | {
+    INSTITUTOS: "Institutos Federais", UNIVERSIDADES: "Universidades Federais",
+    PREFEITURAS: "Prefeituras", CONSELHOS: "Conselhos profissionais"}
 
 REGIOES = ["AC AP AM PA RO RR TO", "AL BA CE MA PB PE PI RN SE", "DF GO MT MS", "ES MG RJ SP", "PR RS SC"]
 _ORDEM_UF = {uf: i for i, uf in enumerate(" ".join(REGIOES).split())}
@@ -224,6 +225,19 @@ def _em_faixas(blocos: list[tuple[str, list]], limite: int | None = CARDS_POR_FA
     return largos, pequenos
 
 
+def _iss_em_observacao(concursos: list) -> list:
+    """Prefeituras com pista fiscal viva e sem concurso no portal (ADR-0008 §3,
+    nota de 04/12/2026): só o nome, nada do texto do site de concursos."""
+    from .orgaos import _plano
+    from .trilhas import RE_FISCAL_OBJETO
+
+    vivas = (Pista.objects.filter(chave_orgao__startswith="MUN", orgao__isnull=False)
+             .exclude(status=Pista.Status.EXPIRADA).exclude(orgao__in={c.orgao_id for c in concursos})
+             .select_related("orgao"))
+    orgaos = {p.orgao_id: p.orgao for p in vivas if RE_FISCAL_OBJETO.search(_plano(p.titulo))}
+    return sorted(orgaos.values(), key=lambda o: _plano(o.municipio))
+
+
 class ConcursosIndexPage(Page):
     """Página inicial do portal: lista os concursos publicados."""
 
@@ -259,7 +273,8 @@ class ConcursosIndexPage(Page):
         ctx = super().get_context(request, *args, **kwargs)
         concursos = list(
             ConcursoPage.objects.child_of(self).live().public()
-            .select_related("orgao", "banca").prefetch_related("cargos", "sinais")   # o card resume os dois
+            .select_related("orgao", "banca").prefetch_related("cargos", "sinais",   # o card resume os dois
+                              models.Prefetch("orgao__pistas", Pista.objects.filter(chave_orgao__startswith="MUN")))
             .order_by("-first_published_at")
         )
         ctx["concursos"] = concursos
@@ -269,7 +284,8 @@ class ConcursosIndexPage(Page):
         ctx["radar_janela"] = JANELA_DIAS
         # ?carreira=fiscal filtra a lista e o mapa, e combina com o estado
         carreira = request.GET.get("carreira", "").lower()
-        carreira = carreira if any(carreira in c.areas for c in concursos) else ""
+        observadas = _iss_em_observacao(concursos)
+        carreira = carreira if any(carreira in c.areas for c in concursos) or (carreira == ISS and observadas) else ""
         da_carreira = [c for c in concursos if not carreira or carreira in c.areas]
         # clicar num estado do mapa filtra a lista (?uf=PE; ?uf=BR é o nacional)
         contagem = Counter(c.orgao.lugar for c in da_carreira)
@@ -280,6 +296,10 @@ class ConcursosIndexPage(Page):
         ctx["uf_ativa_nome"] = "Nacional" if uf == "BR" else ESTADO.get(uf, "")
         lista = [c for c in da_carreira if not uf or c.orgao.lugar == uf]
         por_area = Counter(a for c in concursos if not uf or c.orgao.lugar == uf for a in c.areas)
+        observadas = [o for o in observadas if not uf or o.uf == uf]
+        por_area[ISS] += len(observadas)          # a lista do ISS mostra as duas coisas
+        ctx["iss_publicados"] = [c for c in lista if ISS in c.areas] if carreira == ISS else []
+        ctx["iss_observadas"] = observadas if carreira == ISS else []
         ctx["carreiras"] = [(valor, nome, por_area[valor]) for valor, nome in NOME_DA_AREA.items() if por_area[valor]]
         ctx["carreira_ativa"], ctx["carreira_ativa_nome"] = carreira, NOME_DA_AREA.get(carreira, "")
         ctx["grupos"] = []
@@ -370,6 +390,8 @@ class ConcursoPage(Page):
     def areas(self) -> set[str]:
         """Onde o concurso aparece no filtro da home (trilhas.areas)."""
         textos = [self.title, *(s.resumo for s in self.sinais.all()), *(c.nome for c in self.cargos.all())]
+        if self.orgao.esfera == Orgao.Esfera.MUNICIPAL:       # "Concurso ISS Juazeiro": o PNCP não diz o cargo
+            textos += [p.titulo for p in self.orgao.pistas.all()]
         return areas(self.orgao.nome, self.orgao.esfera, self.carreira, " ".join(textos))
 
     @property

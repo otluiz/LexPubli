@@ -132,7 +132,10 @@ def processar(*, hoje: date | None = None, cliente_cd=None, pncp_por_orgao=None)
             days=PNCP_INTERVALO_DIAS)).exclude(pk=pista.pk).exists()
         cnpj = cnpj_para_pncp(orgao) if orgao else ""
         if cnpj and cnpj not in pncp_feito and not recente:     # RFB e STN: o mesmo CNPJ, um pedido
+            log.info("PNCP de %s: lendo um ano de contratos e dispensas (pode levar minutos)", orgao.nome)
             rel = pncp_por_orgao(cnpj, hoje=hoje)
+            log.info("PNCP de %s: %s lida(s), %s sinal(is) novo(s)%s", orgao.nome, rel.lidos, len(rel.sinais),
+                     f"; PAROU: {rel.erro}" if rel.erro else "")
             pncp_feito.add(cnpj)
             resumo["pncp"] += 1
             if rel.erro:

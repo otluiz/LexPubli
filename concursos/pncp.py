@@ -44,12 +44,22 @@ RE_REALIZACAO = re.compile(
     r"banca|elabora[cç][aã]o (?:e aplica[cç][aã]o )?de provas", re.I)
 RE_FORA = re.compile(
     r"arquitet|urban[ií]stic|projeto (?:de|executivo)|pr[eê]mi|fotogr|liter[aá]ri|"
-    r"concurso de (?:reda[cç][aã]o|desenho|beleza|fantasia|quadrilha)|julgamento de propostas", re.I)
+    r"concurso de (?:reda[cç][aã]o|desenho|beleza|fantasia|quadrilha)|julgamento de propostas|"
+    # despesa em volta de um concurso, não a realização dele (páginas no ar em 04/12/2026)
+    r"passagens a[eé]reas|pagamento de (?:honor[aá]rios|taxa de inscri)|servi[cç]os banc[aá]rios|"
+    r"contrata[cç][aã]o de cl[ií]nica|(?:implementa|implanta)[cç][aã]o d[eo] plano de (?:cargos|carreira)|"
+    r"servi[cç]os t[eé]cnicos especializados para capacita", re.I)
+# a universidade que REALIZA o concurso de uma prefeitura não é o órgão do concurso
+RE_PARA_TERCEIRO = re.compile(r"concurso p[uú]blico para (?:a |o )?(?:prefeitura|munic[ií]pio|c[aâ]mara)", re.I)
 
 
 def e_concurso_publico(objeto: str) -> bool:
     return bool(RE_CONCURSO.search(objeto) and RE_REALIZACAO.search(objeto)
                 and not RE_FORA.search(objeto))
+
+
+def de_terceiro(razao: str, objeto: str) -> bool:
+    return "universidade" in razao.lower() and bool(RE_PARA_TERCEIRO.search(objeto))
 
 
 def _nome_orgao(razao: str) -> str:
@@ -243,7 +253,7 @@ def gravar(a: Achado, rel: Relatorio):
     from .models import Sinal
     from .trilhas import trilhas
 
-    if not e_concurso_publico(a.objeto):
+    if not e_concurso_publico(a.objeto) or de_terceiro(a.razao, a.objeto):
         return None
     if a.esfera not in ESFERAS and not TRILHAS_MUNICIPAIS & set(trilhas(a.razao, a.unidade, a.objeto)):
         rel.municipais += 1          # municipal fora das trilhas fiscal e jurídica: só contado

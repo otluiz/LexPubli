@@ -28,13 +28,27 @@
     <nav class="carreiras" aria-label="Filtrar por área">
       <a href="{% querystring carreira=None %}#concursos"{% if not carreira_ativa %} aria-current="true"{% endif %}>Todas as áreas</a>
       {% for valor, nome, n in carreiras %}
-        <a href="{% querystring carreira=valor %}#concursos"{% if valor == carreira_ativa %} aria-current="true"{% endif %}>{{ nome }} ({{ n }})</a>
+        <a href="{% querystring carreira=valor %}#concursos"{% if valor == carreira_ativa %} aria-current="true"{% endif %}>{{ nome }} · {{ n }}</a>
       {% endfor %}
     </nav>
   {% endif %}
   {% if uf_ativa or carreira_ativa %}
     <p class="filtro-uf">Mostrando os concursos{% if uf_ativa %} de <strong>{{ uf_ativa_nome }}</strong>{% endif %}{% if carreira_ativa %}{% if uf_ativa %},{% endif %} na área <strong>{{ carreira_ativa_nome }}</strong>{% endif %}.
       <a href="{% pageurl page %}#concursos">Ver todos</a></p>
+  {% endif %}
+  {% if iss_publicados or iss_observadas %}
+    <section class="iss">
+      {% if iss_publicados %}
+        <h2>ISS com documento oficial</h2>
+        <p class="carreiras">{% for c in iss_publicados %}<a href="{% pageurl c %}">ISS {{ c.orgao.municipio|default:c.orgao.nome }}{% if c.orgao.uf %} ({{ c.orgao.uf }}){% endif %}</a>{% endfor %}</p>
+      {% endif %}
+      {% if iss_observadas %}
+        <h2>ISS em observação</h2>
+        <p>Prefeituras citadas há pouco em sites de concursos. Ainda não achamos o documento oficial de um concurso
+          novo; quando ele sair, a página aparece aqui.</p>
+        <ul class="observadas">{% for o in iss_observadas %}<li>ISS {{ o.municipio }} ({{ o.uf }})</li>{% endfor %}</ul>
+      {% endif %}
+    </section>
   {% endif %}
   {% for chave, titulo, largos, pequenos in grupos %}
     {% if largos or pequenos %}
