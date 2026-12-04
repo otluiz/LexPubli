@@ -138,7 +138,7 @@ def test_filtro_por_carreira_combina_com_o_estado(client, exemplo):
     ConcursoPage.objects.filter(pk=c.pk).update(carreira="policial")
     lista = lambda url: (h := client.get(url).content.decode())[h.index('id="concursos"'):]
     tudo = lista("/")
-    assert 'href="?carreira=fiscal#concursos">Fiscal (1)</a>' in tudo and "Policial (1)" in tudo
+    assert 'href="?carreira=fiscal#concursos">Fiscal · 1</a>' in tudo and "Policial · 1" in tudo
     fiscal = client.get("/?carreira=fiscal").content.decode()
     assert "Mostrando os concursos na área <strong>Fiscal</strong>" in fiscal
     assert "Sefaz-AL" in lista("/?carreira=fiscal") and "Seap 2027" not in lista("/?carreira=fiscal")
@@ -191,7 +191,7 @@ def test_chamada_do_radar_sem_carreira_entra_no_filtro(client, exemplo):
     fiscal = client.get("/?carreira=fiscal").content.decode()
     lista = fiscal[fiscal.index('id="concursos"'):]
     assert "Cascavel" in lista and "Sefaz-AL" in lista and "Instituto Federal de Sergipe" not in lista
-    assert "Institutos Federais (1)" in lista
+    assert "Institutos Federais · 1" in lista
     ifs = client.get("/?carreira=institutos-federais").content.decode()
     assert "Instituto Federal de Sergipe" in ifs[ifs.index('id="concursos"'):]
 
@@ -200,7 +200,7 @@ def test_botao_iss_mostra_publicados_e_prefeituras_em_observacao(client, exemplo
     from concursos.models import ConcursosIndexPage, ConcursoPage, Orgao, Pista
     from concursos.orgaos import orgao_da_chave
 
-    assert ">ISS (" not in client.get("/").content.decode()
+    assert "Municipais (ISS)" not in client.get("/").content.decode()
     for chave, titulo, status in [("MUN4104808", "Concurso ISS Cascavel (PR)", "aguardando"),
                                   ("MUN2408102", "Concurso procurador do município de Natal", "aguardando"),
                                   ("MUN4314407", "Concurso ISS Pelotas (RS)", "expirada"),
@@ -210,7 +210,7 @@ def test_botao_iss_mostra_publicados_e_prefeituras_em_observacao(client, exemplo
     c = _publicar(ConcursosIndexPage.objects.get(), "caruaru", "Concurso de Caruaru", 4)
     ConcursoPage.objects.filter(pk=c.pk).update(orgao=Orgao.objects.get(municipio="Caruaru"))
     home = client.get("/").content.decode()
-    assert "ISS (2)" in home and "ISS em observação" not in home
+    assert "Municipais (ISS) · 2" in home and "ISS em observação" not in home
     iss = client.get("/?carreira=iss").content.decode()
     assert '<a href="/caruaru/">ISS Caruaru (PE)</a>' in iss and "<li>ISS Cascavel (PR)</li>" in iss
     assert "ISS Natal" not in iss and "ISS Pelotas" not in iss and "<li>ISS Caruaru" not in iss

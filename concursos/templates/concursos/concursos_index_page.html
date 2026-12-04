@@ -28,7 +28,7 @@
     <nav class="carreiras" aria-label="Filtrar por área">
       <a href="{% querystring carreira=None %}#concursos"{% if not carreira_ativa %} aria-current="true"{% endif %}>Todas as áreas</a>
       {% for valor, nome, n in carreiras %}
-        <a href="{% querystring carreira=valor %}#concursos"{% if valor == carreira_ativa %} aria-current="true"{% endif %}>{{ nome }} ({{ n }})</a>
+        <a href="{% querystring carreira=valor %}#concursos"{% if valor == carreira_ativa %} aria-current="true"{% endif %}>{{ nome }} · {{ n }}</a>
       {% endfor %}
     </nav>
   {% endif %}

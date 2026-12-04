@@ -185,7 +185,7 @@ class Carreira(models.TextChoices):
 
 
 # os botões da home: "Fiscal (Sefaz, Receita)" é a ajuda do curador; no portal, só "Fiscal"
-NOME_DA_AREA = {ISS: "ISS"} | {valor: rotulo.split(" (")[0] for valor, rotulo in Carreira.choices} | {
+NOME_DA_AREA = {ISS: "Municipais (ISS)"} | {valor: rotulo.split(" (")[0] for valor, rotulo in Carreira.choices} | {
     INSTITUTOS: "Institutos Federais", UNIVERSIDADES: "Universidades Federais",
     PREFEITURAS: "Prefeituras", CONSELHOS: "Conselhos profissionais"}
 
