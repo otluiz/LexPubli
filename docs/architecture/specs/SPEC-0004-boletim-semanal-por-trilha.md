@@ -7,9 +7,12 @@
 
 - Status: Rascunho
 - Data: 2026-11-12
+- Revisada: 2026-12-03 (D9 e D10: publicidade com consentimento próprio, nos
+  moldes da SPEC-0002 D9, e links dos canais da SPEC-0002 D12; pela ADR-0017)
 - Módulo: LexStudy (ADR-0011: módulo do LexPubli)
 - Relacionadas: ADR-0002 (fonte oficial), ADR-0012 (trilhas de carreira),
-  SPEC-0002 (captura de interesse; D6 e D7)
+  ADR-0017 (escada de oferta), SPEC-0002 (captura de interesse; D6, D7, D9
+  e D12)
 
 ## 1. Problema
 
@@ -58,10 +61,32 @@ um clique sem login, e a data e hora do consentimento guardadas.
 redirecionado para contar clique. Mede-se o que é do LexPubli: inscritos
 confirmados e descadastros por edição.
 
+**D9. Publicidade tem consentimento próprio, como na SPEC-0002 D9.**
+- O formulário de inscrição tem uma segunda caixa, **desmarcada por
+  padrão**: "Quero receber novidades e ofertas por e-mail". Assinar o
+  boletim não depende dela.
+- O aceite grava `consente_publicidade_em` e tem descadastro próprio,
+  `publicidade_descadastrada_em`, em um clique e sem login. Sair da
+  publicidade não cancela o boletim, nem o contrário.
+- Quem assinou antes desta revisão **não recebe publicidade** até aceitar,
+  pelo link "quero receber ofertas" ao pé do boletim.
+- A lista do LexPubli não é copiada nem enviada para o LexLearn.
+- Os nomes dos campos são os da SPEC-0002, para que as duas listas sigam a
+  mesma regra e, um dia, a mesma rotina de envio.
+
+**D10. Links dos canais, como na SPEC-0002 D12.** A página de confirmação
+da inscrição e o pé de cada edição trazem os links do **canal** do WhatsApp
+e do **canal** do Telegram, nunca de grupo. No e-mail, os links ficam ao pé,
+depois dos itens, nunca entre eles. São links diretos, sem redirecionamento
+(D8), e entrar num canal não passa pelo LexPubli.
+
 ## 3. Modelo de dados
 
 - `Assinatura`: email, trilha, token (UUID), criado_em, confirmado_em,
-  descadastrado_em. Unicidade em (email, trilha).
+  descadastrado_em, consente_publicidade_em, publicidade_descadastrada_em.
+  Unicidade em (email, trilha). Recebe publicidade só quem confirmou o
+  e-mail, tem `consente_publicidade_em` preenchido e
+  `publicidade_descadastrada_em` vazio.
 - `EdicaoBoletim`: trilha, ano e semana ISO (únicos juntos), conteudo
   (JSON congelado), gerada_em, aprovada_em, aprovada_por, enviada_em,
   enviados.
@@ -74,12 +99,16 @@ Dentro:
    o rascunho ou não cria nada (D3).
 2. Revisão e envio pelo painel (D4), com o envio em lote pelo SMTP
    configurado.
-3. Inscrição na home e na página de concurso da trilha; confirmação;
-   descadastro.
+3. Inscrição na home e na página de concurso da trilha, com as duas caixas
+   (D9); confirmação; descadastro do boletim e da publicidade.
 4. Página pública de cada edição e do arquivo da trilha.
+5. Links dos canais na confirmação e no pé da edição (D10). Os endereços
+   são os mesmos da SPEC-0002 D12.
 
 Fora:
-- WhatsApp: depois, quando houver lista e motivo para pagar a API oficial.
+- O envio de e-mails de publicidade: esta spec só coleta e guarda o aceite.
+  O envio terá spec própria.
+- Atendimento individual pelo WhatsApp: ADR-0018, com a API oficial.
 - Vídeos, com ou sem avatar.
 - A trilha fiscal e controle, até a ADR-0012 ser aceita.
 - Segmentação, testes A/B e qualquer recurso de ferramenta de marketing.
@@ -99,6 +128,16 @@ Fora:
 7. Todo item do boletim tem link para fonte oficial (`dominio_oficial`); um
    item sem ele barra a geração.
 8. O HTML do e-mail e da página não tem pixel nem link de rastreamento.
+9. (03/12) A caixa de publicidade vem desmarcada; inscrever-se sem marcá-la
+   deixa `consente_publicidade_em` vazio, e a inscrição no boletim funciona
+   igual.
+10. (03/12) Descadastrar-se da publicidade preenche
+    `publicidade_descadastrada_em` e não altera `descadastrado_em`, e
+    vice-versa.
+11. (03/12) Na migração, as assinaturas existentes ficam com
+    `consente_publicidade_em` vazio.
+12. (03/12) A confirmação e o pé da edição mostram os links dos canais; sem
+    endereço configurado, o link simplesmente não aparece.
 
 ## 6. Riscos
 
@@ -110,6 +149,6 @@ vazia, e a medição da ADR-0012 diz quando a cobertura chega.
 **Entrega de e-mail.** Domínio e remetente novos caem em spam. SPF, DKIM e
 DMARC antes do primeiro envio, e um teste com provedores diferentes.
 
-**O boletim desliza para marketing.** A oferta do LexLearn cabe numa linha
-ao pé do e-mail, nunca no meio dos itens. O dia em que o boletim vender mais
+**O boletim desliza para marketing.** A oferta do LexLearn e os links dos
+canais cabem ao pé do e-mail, nunca no meio dos itens. O dia em que o boletim vender mais
 do que informar, ele perde a razão de ser assinado.
