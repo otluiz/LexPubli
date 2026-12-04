@@ -204,6 +204,26 @@ def painel_sem_data_de_prova(request, panels):
         panels.append(SemDataDeProvaPanel(concursos))
 
 
+# --- Painel: concursos fora do filtro por carreira -----------------------------
+# A chamada que o radar cria nasce sem carreira: quem grava é o curador (ADR-0004).
+class SemCarreiraPanel(SemDataDeProvaPanel):
+    order = 45
+
+    def render_html(self, parent_context=None):
+        from django.template.loader import render_to_string
+
+        return render_to_string("concursos/admin/sem_carreira.html", {"concursos": self.concursos})
+
+
+@hooks.register("construct_homepage_panels")
+def painel_sem_carreira(request, panels):
+    from .models import ConcursoPage
+
+    concursos = list(ConcursoPage.objects.live().filter(carreira="").order_by("-first_published_at"))
+    if concursos:
+        panels.append(SemCarreiraPanel(concursos))
+
+
 # --- Painel: sinal que o radar não juntou sozinho (ADR-0013 D2) ---------------
 class SinalDeOutroProcessoPanel(SemDataDeProvaPanel):
     order = 40

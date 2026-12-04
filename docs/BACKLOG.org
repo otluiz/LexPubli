@@ -282,8 +282,7 @@
          corpo" é descartada: só o título vira pista. Era dela que vinham as
          prefeituras erradas (Reserva, Rio Grande, São Paulo). Sai também o
          material de estudo ("Cadernos de ...")
-   - [ ] Limpar no gpu01 as pistas antigas com esse ruído, depois do deploy
-         do #27 (~/Workspace/Lex/limpar_pistas.py; sem APAGAR=1 só simula)
+   - [X] Pistas antigas com esse ruído limpas no gpu01 (04/12)
    - [ ] Pistas sem órgão restantes (~1.440): quase todas estaduais e
          municipais (SP, PM, ICMS, Unesp, prefeituras). Resolvedor estadual
    - [X] Prefeituras na trilha fiscal e jurídica (ADR-0012 D2, 25/11):
@@ -307,27 +306,32 @@
          P, 1x/dia. Não há RSS por tema: são panoramas editados no lugar. Com
          o texto real: "ISS BH" virou apelido e depoimento de aluno
          ("Aprovada em 3º lugar no concurso ISS X") não vira pista
-   - [ ] Ativar no gpu01: carregar_fontes P + sincronizar_changedetection,
-         depois da medição abaixo. A 1ª checagem é só a linha de base: as
-         prefeituras que já estão nas páginas só viram pista quando o texto
-         delas mudar
+   - [X] Ativadas no gpu01 (04/12). A 1ª checagem é só a linha de base: as
+         prefeituras que já estavam nas páginas entram pela carga inicial
    - [ ] "ISS Vitória Santo Antão (PE)" (sem o "de") vira Vitória (ES): nome
          único no catálogo não é conferido com a UF do título
-   - [ ] Medir no gpu01 quantas pistas SEM_ORGAO viram prefeitura
-         (script só leitura; resultado decide se libera "auditor fiscal
-         de X" sem termo municipal)
+   - [X] Medido no gpu01 (04/12): o processar_pistas já tinha reavaliado as
+         pistas; 40 ligadas a prefeitura, das quais 5 manchetes certas e o
+         resto ruído do RSS, corrigido no #27
    - [ ] "auditor fiscal de Maringá" (sem ISS/prefeitura/municipal no
          título) fica de fora de propósito: liberar faria "Sefaz de São
          Paulo" virar a prefeitura. Rever se a medição mostrar perda
    - [ ] Anexo V do PLOA/LOA (anual)
-** TODO [#A] RETOMAR AQUI (sessão de 25/11)
-   - [X] Mergear o PR #19 (home em faixas) e o PR #20 (prefeituras)
-   - [ ] Deploy dos dois no gpu01 (dono do produto); nenhum tem migração
-   - [ ] Rodar no gpu01 a medição só leitura (cópia fora do repo em
-         ~/Workspace/Lex/medir_municipais.py) e conferir falso positivo
-   - [X] Estratégia e Gran Cursos como fontes de pista de ISS (04/12; falta
-         ativar no gpu01, ver a seção do radar)
-   - [ ] Decidir a proposta do CTA do LexLearn (seção Marketing)
+** TODO [#A] RETOMAR AQUI (sessão de 04/12)
+   - [X] PRs #19, #20 e #27 no ar no gpu01; pistas antigas limpas; páginas de
+         ISS do Estratégia e do Gran ativadas
+   - [ ] Carga inicial de 19 prefeituras das páginas de ISS, em lotes de 5 por
+         dia (~/Workspace/Lex/carga_inicial_iss.py): lote 1 gravado em 04/12;
+         conferir o processar_pistas antes do lote 2
+   - [X] Páginas por carreira: filtro ?carreira= na home (combina com ?uf=),
+         título da chamada conforme o documento, "Como funciona" corrigido e
+         painel "Concursos sem carreira"
+   - [ ] Preencher a carreira dos concursos que o painel listar
+   - [ ] PRÓXIMO: captura de e-mail por concurso (SPEC-0002, aceita em 04/12),
+         desligada por LEXPUBLI_CAPTURA_INTERESSE até o disparo funcionar (D6).
+         Ocupa o lugar do bloco forte do LexLearn (seção Marketing)
+   - [ ] Dono do produto, para ligar a captura: domínio com SPF, DKIM e DMARC,
+         serviço de envio de e-mail e os canais de WhatsApp e Telegram
 ** FEITO [#A] Página inicial e chamada ao LexLearn
    (13/10) A página inicial explica o portal e agrupa os concursos pela fase
    (no radar, inscrições abertas, em andamento); número de fontes = ativas
@@ -650,7 +654,9 @@
          saturar; a home já tem a chamada no rodapé
    - [ ] Padronizar a mensagem única num só lugar (fragmento/trecho) para não
          divergir entre páginas
-   - [ ] AGUARDA DECISÃO (proposta de 25/11, dono do produto achou a
+   - [X] DECIDIDO em 04/12: no lugar do bloco (1) entra a captura de e-mail da
+         SPEC-0002; a barra fixa (2) fica de fora
+   - Proposta original (25/11, dono do produto achou a
          chamada "muito tímida"): (1) bloco forte logo abaixo do resumo na
          página do concurso, com o nº de questões/provas da banca; (2) barra
          fixa no rodapé no celular; (3) a copy num só fragmento (item acima)

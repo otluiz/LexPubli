@@ -16,7 +16,7 @@
     <g class="mapa">
       {% for e in mapa_estados %}
         {% if e.n %}
-          <a class="uf com-concurso{% if e.ativo %} ativa{% endif %}" href="?uf={{ e.uf }}#concursos"
+          <a class="uf com-concurso{% if e.ativo %} ativa{% endif %}" href="{% querystring uf=e.uf %}#concursos"
              aria-label="{{ e.nome }}: {{ e.n }} concurso{{ e.n|pluralize }}"{% if e.ativo %} aria-current="true"{% endif %}>
             <title>{{ e.nome }} — {{ e.n }} concurso{{ e.n|pluralize }}</title>
             <path d="{{ e.d }}"/>
@@ -26,7 +26,7 @@
         {% endif %}
       {% endfor %}
       {% if nacionais %}
-        <a class="uf nacional com-concurso{% if uf_ativa == 'BR' %} ativa{% endif %}" href="?uf=BR#concursos"
+        <a class="uf nacional com-concurso{% if uf_ativa == 'BR' %} ativa{% endif %}" href="{% querystring uf='BR' %}#concursos"
            aria-label="Nacional: {{ nacionais }} concurso{{ nacionais|pluralize }}">
           <title>Nacional — {{ nacionais }} concurso{{ nacionais|pluralize }}</title>
           <rect x="47" y="47" width="30" height="26" rx="4"/>

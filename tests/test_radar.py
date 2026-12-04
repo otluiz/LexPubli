@@ -96,6 +96,22 @@ def test_autorizacao_publica_a_chamada_sozinho_e_liga_os_sinais(trt8):
     assert ConcursoPage.objects.filter(orgao=trt8).count() == 1
 
 
+def test_titulo_da_chamada_diz_a_fase_e_acompanha_o_sinal(trt8):
+    _sinal(trt8, "licitacao_banca", date(2026, 9, 1))
+    chamada = radar.aplicar(trt8)
+    assert chamada.title == "TRT-8 2026: banca em licitação" and chamada.slug == "trt-8-2026"
+    _sinal(trt8, "banca_contratada", date(2026, 10, 1))
+    radar.aplicar(trt8)
+    chamada = ConcursoPage.objects.get(pk=chamada.pk)
+    assert chamada.title == "TRT-8 2026: banca contratada" and chamada.slug == "trt-8-2026"
+    # o curador reescreveu: o radar não mexe mais
+    chamada.title = "TRT-8: vem aí"
+    chamada.save_revision().publish()
+    _sinal(trt8, "banca_contratada", date(2026, 11, 1), url="https://www.trt8.jus.br/contrato")
+    radar.aplicar(trt8)
+    assert ConcursoPage.objects.get(pk=chamada.pk).title == "TRT-8: vem aí"
+
+
 def test_chamada_prevista_do_curador_sobe_para_autorizado(trt8, exemplo):
     indice = exemplo["concurso"].get_parent().specific
     previsto = ConcursoPage(title="TRT-8: concurso previsto", orgao=trt8, ano=2027,

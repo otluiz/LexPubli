@@ -7,7 +7,7 @@
       <h1>O radar de concursos <em>antes do edital</em>.</h1>
       <p class="subtitulo">O LexPubli acompanha direto nas fontes oficiais as páginas de concursos e as notícias
         de tribunais, ministérios públicos, Legislativo e Executivo. Comissão formada, banca contratada, autorização
-        publicada: os sinais de um concurso aparecem ali antes do edital, e chegam aqui conferidos.</p>
+        publicada: os sinais de um concurso aparecem ali antes do edital, e chegam aqui com o link do documento.</p>
       {% if page.introducao %}<div class="intro">{{ page.introducao|richtext }}</div>{% endif %}
       {% if concursos %}<p class="abertura-acoes"><a class="botao" href="#concursos">Ver os concursos</a></p>{% endif %}
     </div>
@@ -24,9 +24,17 @@
   {% endif %}
 
   <div id="concursos">
-  {% if uf_ativa %}
-    <p class="filtro-uf">Mostrando os concursos de <strong>{{ uf_ativa_nome }}</strong>.
-      <a href="{% pageurl page %}#concursos">Ver todos os estados</a></p>
+  {% if carreiras %}
+    <nav class="carreiras" aria-label="Filtrar por carreira">
+      <a href="{% querystring carreira=None %}#concursos"{% if not carreira_ativa %} aria-current="true"{% endif %}>Todas as carreiras</a>
+      {% for valor, nome, n in carreiras %}
+        <a href="{% querystring carreira=valor %}#concursos"{% if valor == carreira_ativa %} aria-current="true"{% endif %}>{{ nome }} ({{ n }})</a>
+      {% endfor %}
+    </nav>
+  {% endif %}
+  {% if uf_ativa or carreira_ativa %}
+    <p class="filtro-uf">Mostrando os concursos{% if uf_ativa %} de <strong>{{ uf_ativa_nome }}</strong>{% endif %}{% if carreira_ativa %} da carreira <strong>{{ carreira_ativa_nome }}</strong>{% endif %}.
+      <a href="{% pageurl page %}#concursos">Ver todos</a></p>
   {% endif %}
   {% for chave, titulo, largos, pequenos in grupos %}
     {% if largos or pequenos %}
@@ -40,7 +48,7 @@
           <div class="bloco-lugar bloco-largo">
             {% if not uf_ativa %}<h3 class="lugar">{{ b.nome }} <span class="lugar-total">· {{ b.total }} concursos</span></h3>{% endif %}
             <ul class="lista">{% for c in b.visiveis %}{% include "concursos/_cartao.html" %}{% endfor %}</ul>
-            {% if b.mais %}<p class="ver-todos"><a href="?uf={{ b.uf }}#concursos">Ver os {{ b.total }} concursos {% if b.uf == "BR" %}nacionais{% else %}de {{ b.nome }}{% endif %} →</a></p>{% endif %}
+            {% if b.mais %}<p class="ver-todos"><a href="{% querystring uf=b.uf %}#concursos">Ver os {{ b.total }} concursos {% if b.uf == "BR" %}nacionais{% else %}de {{ b.nome }}{% endif %} →</a></p>{% endif %}
           </div>
         {% endfor %}
         {% if pequenos %}
@@ -64,8 +72,8 @@
     <ol class="passos">
       <li><strong>Vigiamos as fontes oficiais.</strong> Páginas de concursos e notícias dos órgãos públicos.
         Agregadores e cursinhos servem só de pista, nunca de fonte.</li>
-      <li><strong>Uma pessoa confere.</strong> Cada novidade passa pela curadoria, que confirma no documento
-        oficial antes de publicar.</li>
+      <li><strong>O documento oficial decide.</strong> Um sinal forte, como a contratação da banca, entra direto no
+        portal, e a revisão de uma pessoa vem depois. As outras novidades passam pela curadoria antes de publicar.</li>
       <li><strong>Publicamos com o link oficial.</strong> Toda página de concurso aponta para o edital e para a
         fonte de onde a informação veio.</li>
     </ol>
