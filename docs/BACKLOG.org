@@ -323,6 +323,8 @@
    - [ ] Carga inicial de 19 prefeituras das páginas de ISS, em lotes de 5 por
          dia (~/Workspace/Lex/carga_inicial_iss.py): lote 1 gravado em 04/12;
          conferir o processar_pistas antes do lote 2
+   - [X] Contrato genérico de prefeitura com pista de ISS vira sinal (caso
+         Cascavel), e a queda do PNCP não dá mais a pista por buscada
    - [X] Páginas por carreira: filtro ?carreira= na home (combina com ?uf=),
          título da chamada conforme o documento, "Como funciona" corrigido e
          painel "Concursos sem carreira"

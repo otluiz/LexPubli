@@ -65,6 +65,12 @@ Entram, em qualquer esfera e em todo o país:
 Continua como está o que já é coberto (federal, estadual, distrital). Os
 outros concursos municipais seguem só contados.
 
+> **Contrato genérico (04/12/2026):** o contrato da prefeitura quase nunca
+> cita o cargo. Cascavel contratou a banca em 22/10 ("operacionalização de
+> Concurso Público") e ficou só contada. Agora ele vira sinal quando há uma
+> pista de ISS viva daquele município e o objeto não cita outra carreira. O
+> documento oficial continua sendo o contrato; a pista só diz onde olhar.
+
 Universidades federais (69) ficam para depois desta medição: mesma lógica da
 Rede Federal, volume maior.
 

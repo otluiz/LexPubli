@@ -116,8 +116,9 @@ def processar(*, hoje: date | None = None, cliente_cd=None, pncp_por_orgao=None)
 
         conf = configurado()
         cliente_cd = conf[0] if conf else None
-    resumo = {"reavaliadas": reavaliar_sem_orgao(agora=agora), "buscadas": 0, "confirmadas": 0, "expiradas": 0, "checagens": 0, "pncp": 0, "erros": []}
+    resumo = {"reavaliadas": reavaliar_sem_orgao(agora=agora), "buscadas": 0, "confirmadas": 0, "expiradas": 0, "checagens": 0, "pncp": 0, "adiadas": 0, "erros": []}
     pncp_feito: set[str] = set()
+    pncp_falhou: set[str] = set()
     for pista in Pista.objects.filter(status=Pista.Status.A_BUSCAR).select_related("orgao"):
         orgao = pista.orgao
         if cliente_cd is not None:
@@ -140,6 +141,14 @@ def processar(*, hoje: date | None = None, cliente_cd=None, pncp_por_orgao=None)
             resumo["pncp"] += 1
             if rel.erro:
                 resumo["erros"].append(rel.erro)
+                pncp_falhou.add(cnpj)
+        if cnpj in pncp_falhou and pista.detectada_em >= agora - timedelta(days=PRAZO_DIAS):
+            if _confirmar(pista):          # o que veio antes da queda já pode bastar
+                pista.save()
+                resumo["confirmadas"] += 1
+            else:
+                resumo["adiadas"] += 1     # continua "a buscar": a próxima rodada tenta de novo
+            continue
         pista.buscada_em = agora
         pista.status = Pista.Status.AGUARDANDO
         _confirmar(pista)
