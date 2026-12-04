@@ -12,12 +12,14 @@ from collections import Counter
 
 from django.db import models, transaction
 from django.utils import timezone
+from django.utils.functional import cached_property
 from modelcluster.fields import ParentalKey
 from wagtail.admin.panels import FieldPanel, FieldRowPanel, InlinePanel, MultiFieldPanel
 from wagtail.fields import RichTextField
 from wagtail.models import Orderable, Page
 from wagtail.search import index
 
+from .trilhas import INSTITUTOS, UNIVERSIDADES, areas
 from .util import dominio_oficial, slug_lex, uuid7
 
 
@@ -182,6 +184,10 @@ class Carreira(models.TextChoices):
     EDUCACAO = "educacao", "Educação"
 
 
+# os botões da home: "Fiscal (Sefaz, Receita)" é a ajuda do curador; no portal, só "Fiscal"
+NOME_DA_AREA = {valor: rotulo.split(" (")[0] for valor, rotulo in Carreira.choices} | {
+    INSTITUTOS: "Institutos Federais", UNIVERSIDADES: "Universidades Federais"}
+
 REGIOES = ["AC AP AM PA RO RR TO", "AL BA CE MA PB PE PI RN SE", "DF GO MT MS", "ES MG RJ SP", "PR RS SC"]
 _ORDEM_UF = {uf: i for i, uf in enumerate(" ".join(REGIOES).split())}
 
@@ -263,8 +269,8 @@ class ConcursosIndexPage(Page):
         ctx["radar_janela"] = JANELA_DIAS
         # ?carreira=fiscal filtra a lista e o mapa, e combina com o estado
         carreira = request.GET.get("carreira", "").lower()
-        carreira = carreira if any(c.carreira == carreira for c in concursos) else ""
-        da_carreira = [c for c in concursos if not carreira or c.carreira == carreira]
+        carreira = carreira if any(carreira in c.areas for c in concursos) else ""
+        da_carreira = [c for c in concursos if not carreira or carreira in c.areas]
         # clicar num estado do mapa filtra a lista (?uf=PE; ?uf=BR é o nacional)
         contagem = Counter(c.orgao.lugar for c in da_carreira)
         uf = request.GET.get("uf", "").upper()
@@ -273,12 +279,9 @@ class ConcursosIndexPage(Page):
         ctx["nacionais"], ctx["uf_ativa"] = contagem.get("BR", 0), uf
         ctx["uf_ativa_nome"] = "Nacional" if uf == "BR" else ESTADO.get(uf, "")
         lista = [c for c in da_carreira if not uf or c.orgao.lugar == uf]
-        por_carreira = Counter(c.carreira for c in concursos if not uf or c.orgao.lugar == uf)
-        # "Fiscal (Sefaz, Receita)" é a ajuda do curador; no portal, só "Fiscal"
-        ctx["carreiras"] = [(valor, rotulo.split(" (")[0], por_carreira[valor])
-                            for valor, rotulo in Carreira.choices if por_carreira[valor]]
-        ctx["carreira_ativa"] = carreira
-        ctx["carreira_ativa_nome"] = Carreira(carreira).label.split(" (")[0] if carreira else ""
+        por_area = Counter(a for c in concursos if not uf or c.orgao.lugar == uf for a in c.areas)
+        ctx["carreiras"] = [(valor, nome, por_area[valor]) for valor, nome in NOME_DA_AREA.items() if por_area[valor]]
+        ctx["carreira_ativa"], ctx["carreira_ativa_nome"] = carreira, NOME_DA_AREA.get(carreira, "")
         ctx["grupos"] = []
         for chave, titulo, situacoes in self.GRUPOS:
             do_grupo = [c for c in lista if c.situacao_classe in situacoes]
@@ -362,6 +365,16 @@ class ConcursoPage(Page):
         anunciado = self.edital_previsto if self.edital_previsto and not self.edital_url else None
         return {"av": av, "sinais": sinais, "prazo": ROTULO_PRAZO[av.prazo], "edital_previsto": anunciado,
                 "prova": janela_da_prova(anunciado) if anunciado else None}
+
+    @cached_property
+    def areas(self) -> set[str]:
+        """Onde o concurso aparece no filtro da home (trilhas.areas)."""
+        textos = [self.title, *(s.resumo for s in self.sinais.all()), *(c.nome for c in self.cargos.all())]
+        return areas(self.orgao.nome, self.orgao.esfera, self.carreira, " ".join(textos))
+
+    @property
+    def areas_nomes(self) -> str:
+        return ", ".join(nome for valor, nome in NOME_DA_AREA.items() if valor in self.areas)
 
     @property
     def total_vagas(self) -> int | None:

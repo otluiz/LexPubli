@@ -25,15 +25,15 @@
 
   <div id="concursos">
   {% if carreiras %}
-    <nav class="carreiras" aria-label="Filtrar por carreira">
-      <a href="{% querystring carreira=None %}#concursos"{% if not carreira_ativa %} aria-current="true"{% endif %}>Todas as carreiras</a>
+    <nav class="carreiras" aria-label="Filtrar por área">
+      <a href="{% querystring carreira=None %}#concursos"{% if not carreira_ativa %} aria-current="true"{% endif %}>Todas as áreas</a>
       {% for valor, nome, n in carreiras %}
         <a href="{% querystring carreira=valor %}#concursos"{% if valor == carreira_ativa %} aria-current="true"{% endif %}>{{ nome }} ({{ n }})</a>
       {% endfor %}
     </nav>
   {% endif %}
   {% if uf_ativa or carreira_ativa %}
-    <p class="filtro-uf">Mostrando os concursos{% if uf_ativa %} de <strong>{{ uf_ativa_nome }}</strong>{% endif %}{% if carreira_ativa %} da carreira <strong>{{ carreira_ativa_nome }}</strong>{% endif %}.
+    <p class="filtro-uf">Mostrando os concursos{% if uf_ativa %} de <strong>{{ uf_ativa_nome }}</strong>{% endif %}{% if carreira_ativa %}{% if uf_ativa %},{% endif %} na área <strong>{{ carreira_ativa_nome }}</strong>{% endif %}.
       <a href="{% pageurl page %}#concursos">Ver todos</a></p>
   {% endif %}
   {% for chave, titulo, largos, pequenos in grupos %}

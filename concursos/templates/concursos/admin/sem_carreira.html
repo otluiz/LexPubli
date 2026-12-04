@@ -3,10 +3,10 @@
     <h2 class="w-panel__heading" id="sem-carreira">Concursos sem carreira ({{ concursos|length }})</h2>
   </div>
   <div class="w-panel__content">
-    <p>Sem a carreira, estes concursos não aparecem no filtro por carreira do portal. Abra a página e preencha o campo <strong>Carreira</strong>.</p>
+    <p>O portal deduz a área pelo órgão e pelos documentos, mas o LexCorpus só recebe a carreira gravada aqui. Abra a página e preencha o campo <strong>Carreira</strong>: ele também corrige a dedução.</p>
     <ul>
       {% for c in concursos %}
-        <li><a href="{% url 'wagtailadmin_pages:edit' c.pk %}">{{ c.title }}</a></li>
+        <li><a href="{% url 'wagtailadmin_pages:edit' c.pk %}">{{ c.title }}</a>: {% if c.areas_nomes %}no portal em {{ c.areas_nomes }}{% else %}<strong>fora do filtro</strong>{% endif %}</li>
       {% endfor %}
     </ul>
   </div>

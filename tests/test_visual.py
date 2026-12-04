@@ -140,12 +140,54 @@ def test_filtro_por_carreira_combina_com_o_estado(client, exemplo):
     tudo = lista("/")
     assert 'href="?carreira=fiscal#concursos">Fiscal (1)</a>' in tudo and "Policial (1)" in tudo
     fiscal = client.get("/?carreira=fiscal").content.decode()
-    assert "da carreira <strong>Fiscal</strong>" in fiscal
+    assert "Mostrando os concursos na área <strong>Fiscal</strong>" in fiscal
     assert "Sefaz-AL" in lista("/?carreira=fiscal") and "Seap 2027" not in lista("/?carreira=fiscal")
     assert "?carreira=fiscal&amp;uf=AL#concursos" in fiscal and "uf=PR" not in fiscal     # o mapa acompanha
     junto = lista("/?carreira=policial&uf=PR")
-    assert "Seap 2027" in junto and "de <strong>Paraná</strong> da carreira <strong>Policial</strong>" in junto
+    assert "Seap 2027" in junto and "de <strong>Paraná</strong>, na área <strong>Policial</strong>" in junto
     assert "Sefaz-AL" in lista("/?carreira=xx") and "Seap 2027" in lista("/?carreira=xx")
+
+
+@pytest.mark.parametrize("nome,esfera,carreira,objeto,esperado", [
+    ("Prefeitura de Cascavel", "municipal", "", "concurso público para provimento de cargos", {"fiscal"}),
+    ("Prefeitura de Natal", "municipal", "", "concurso para procurador do município", {"juridica"}),
+    ("Prefeitura de Serra", "municipal", "", "concurso para auditor de controle interno", {"controle"}),
+    ("Receita Federal do Brasil", "federal", "", "", {"fiscal"}),
+    ("Procuradoria-Geral da Fazenda Nacional", "federal", "", "", {"juridica"}),
+    ("Tribunal de Contas da União", "federal", "", "", {"controle"}),
+    ("Tribunal Regional do Trabalho da 8ª Região", "federal", "", "", {"tribunais"}),
+    ("Secretaria de Administração", "estadual", "", "concurso para auditor fiscal", {"fiscal"}),
+    ("Instituto Federal de Sergipe", "federal", "", "", {"educacao", "institutos-federais"}),
+    ("Universidade Tecnológica Federal do Paraná", "federal", "", "", {"educacao", "institutos-federais"}),
+    ("Fundação Universidade de Brasília", "federal", "", "", {"educacao", "universidades-federais"}),
+    ("Universidade Estadual de Londrina", "estadual", "", "", {"educacao"}),
+    ("Universidade Federal da Bahia", "federal", "administrativa", "", {"administrativa", "universidades-federais"}),
+    ("Prefeitura de Caruaru", "municipal", "saude", "auditor fiscal", {"saude"}),          # o curador manda
+    ("Conselho Regional de Medicina", "federal", "", "provimento de cargos", set()),
+])
+def test_area_deduzida_do_orgao_e_dos_documentos(nome, esfera, carreira, objeto, esperado):
+    from concursos.trilhas import areas
+
+    assert areas(nome, esfera, carreira, objeto) == esperado
+
+
+def test_chamada_do_radar_sem_carreira_entra_no_filtro(client, exemplo):
+    from datetime import date
+
+    from concursos import radar
+    from concursos.models import ConcursoPage, Orgao, Sinal
+
+    for nome, esfera in (("Prefeitura de Cascavel", "municipal"), ("Instituto Federal de Sergipe", "federal")):
+        o = Orgao.objects.create(nome=nome, esfera=esfera, uf="PR")
+        Sinal.objects.create(orgao=o, tipo="banca_contratada", data_documento=date(2026, 11, 20), resumo="Concurso público",
+                             documento_url=f"https://pncp.gov.br/app/contratos/{o.pk}")
+        assert ConcursoPage.objects.get(pk=radar.aplicar(o).pk).carreira == ""       # só exibição (ADR-0004)
+    fiscal = client.get("/?carreira=fiscal").content.decode()
+    lista = fiscal[fiscal.index('id="concursos"'):]
+    assert "Cascavel" in lista and "Sefaz-AL" in lista and "Instituto Federal de Sergipe" not in lista
+    assert "Institutos Federais (1)" in lista
+    ifs = client.get("/?carreira=institutos-federais").content.decode()
+    assert "Instituto Federal de Sergipe" in ifs[ifs.index('id="concursos"'):]
 
 
 def test_painel_lista_concurso_sem_carreira(client, exemplo, django_user_model):

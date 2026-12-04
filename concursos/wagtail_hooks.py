@@ -204,7 +204,7 @@ def painel_sem_data_de_prova(request, panels):
         panels.append(SemDataDeProvaPanel(concursos))
 
 
-# --- Painel: concursos fora do filtro por carreira -----------------------------
+# --- Painel: concursos sem a carreira do curador -------------------------------
 # A chamada que o radar cria nasce sem carreira: quem grava é o curador (ADR-0004).
 class SemCarreiraPanel(SemDataDeProvaPanel):
     order = 45
@@ -219,7 +219,8 @@ class SemCarreiraPanel(SemDataDeProvaPanel):
 def painel_sem_carreira(request, panels):
     from .models import ConcursoPage
 
-    concursos = list(ConcursoPage.objects.live().filter(carreira="").order_by("-first_published_at"))
+    concursos = list(ConcursoPage.objects.live().filter(carreira="").select_related("orgao")
+                     .prefetch_related("sinais", "cargos").order_by("-first_published_at"))
     if concursos:
         panels.append(SemCarreiraPanel(concursos))
 
