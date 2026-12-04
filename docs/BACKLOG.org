@@ -329,6 +329,13 @@
    - [X] Áreas deduzidas (trilhas.areas): a chamada do radar entra no filtro
          mesmo sem carreira; botões "Institutos Federais" e "Universidades
          Federais". Só exibição: a carreira do curador manda (ADR-0004)
+   - [X] Botão "ISS": concursos com prova de vaga fiscal e as prefeituras em
+         observação (nota no ADR-0008 §3). Prefeitura sem essa prova sai de
+         "Fiscal" e fica em "Prefeituras"; botão "Conselhos profissionais"
+   - [X] Filtro do PNCP: passagens aéreas, honorários, serviços bancários,
+         clínica etc. viravam página de concurso
+   - [ ] Tirar do ar no gpu01 as páginas que nasceram disso, depois do deploy
+         (~/Workspace/Lex/limpar_falsos_concursos.py)
    - [ ] Preencher a carreira dos concursos que o painel listar (é a que vai
          ao LexCorpus)
    - [ ] PRÓXIMO: captura de e-mail por concurso (SPEC-0002, aceita em 04/12),

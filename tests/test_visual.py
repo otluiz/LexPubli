@@ -149,9 +149,10 @@ def test_filtro_por_carreira_combina_com_o_estado(client, exemplo):
 
 
 @pytest.mark.parametrize("nome,esfera,carreira,objeto,esperado", [
-    ("Prefeitura de Cascavel", "municipal", "", "concurso público para provimento de cargos", {"fiscal"}),
-    ("Prefeitura de Natal", "municipal", "", "concurso para procurador do município", {"juridica"}),
-    ("Prefeitura de Serra", "municipal", "", "concurso para auditor de controle interno", {"controle"}),
+    ("Prefeitura de Cascavel", "municipal", "", "concurso público para provimento de cargos", {"prefeituras"}),
+    ("Prefeitura de Cascavel", "municipal", "", "Concurso ISS Cascavel (PR)", {"fiscal", "iss", "prefeituras"}),
+    ("Prefeitura de Natal", "municipal", "", "concurso para procurador do município", {"juridica", "prefeituras"}),
+    ("Prefeitura de Serra", "municipal", "", "concurso para auditor de controle interno", {"controle", "prefeituras"}),
     ("Receita Federal do Brasil", "federal", "", "", {"fiscal"}),
     ("Procuradoria-Geral da Fazenda Nacional", "federal", "", "", {"juridica"}),
     ("Tribunal de Contas da União", "federal", "", "", {"controle"}),
@@ -162,8 +163,10 @@ def test_filtro_por_carreira_combina_com_o_estado(client, exemplo):
     ("Fundação Universidade de Brasília", "federal", "", "", {"educacao", "universidades-federais"}),
     ("Universidade Estadual de Londrina", "estadual", "", "", {"educacao"}),
     ("Universidade Federal da Bahia", "federal", "administrativa", "", {"administrativa", "universidades-federais"}),
-    ("Prefeitura de Caruaru", "municipal", "saude", "auditor fiscal", {"saude"}),          # o curador manda
-    ("Conselho Regional de Medicina", "federal", "", "provimento de cargos", set()),
+    ("Prefeitura de Caruaru", "municipal", "saude", "auditor fiscal", {"saude", "prefeituras"}),          # o curador manda
+    ("Conselho Regional de Educação Física", "federal", "", "provimento de cargos", {"conselhos"}),
+    ("São Paulo Secretaria da Segurança Pública", "estadual", "", "", {"policial"}),
+    ("Departamento Estadual de Trânsito", "estadual", "", "", {"administrativa"}),
 ])
 def test_area_deduzida_do_orgao_e_dos_documentos(nome, esfera, carreira, objeto, esperado):
     from concursos.trilhas import areas
@@ -177,17 +180,40 @@ def test_chamada_do_radar_sem_carreira_entra_no_filtro(client, exemplo):
     from concursos import radar
     from concursos.models import ConcursoPage, Orgao, Sinal
 
+    from concursos.models import Pista
     for nome, esfera in (("Prefeitura de Cascavel", "municipal"), ("Instituto Federal de Sergipe", "federal")):
         o = Orgao.objects.create(nome=nome, esfera=esfera, uf="PR")
         Sinal.objects.create(orgao=o, tipo="banca_contratada", data_documento=date(2026, 11, 20), resumo="Concurso público",
                              documento_url=f"https://pncp.gov.br/app/contratos/{o.pk}")
         assert ConcursoPage.objects.get(pk=radar.aplicar(o).pk).carreira == ""       # só exibição (ADR-0004)
+        if esfera == "municipal":
+            Pista.objects.create(titulo="Concurso ISS Cascavel (PR)", chave_orgao="MUN4104808", orgao=o, chave_dedup="c")
     fiscal = client.get("/?carreira=fiscal").content.decode()
     lista = fiscal[fiscal.index('id="concursos"'):]
     assert "Cascavel" in lista and "Sefaz-AL" in lista and "Instituto Federal de Sergipe" not in lista
     assert "Institutos Federais (1)" in lista
     ifs = client.get("/?carreira=institutos-federais").content.decode()
     assert "Instituto Federal de Sergipe" in ifs[ifs.index('id="concursos"'):]
+
+
+def test_botao_iss_mostra_publicados_e_prefeituras_em_observacao(client, exemplo):
+    from concursos.models import ConcursosIndexPage, ConcursoPage, Orgao, Pista
+    from concursos.orgaos import orgao_da_chave
+
+    assert ">ISS (" not in client.get("/").content.decode()
+    for chave, titulo, status in [("MUN4104808", "Concurso ISS Cascavel (PR)", "aguardando"),
+                                  ("MUN2408102", "Concurso procurador do município de Natal", "aguardando"),
+                                  ("MUN4314407", "Concurso ISS Pelotas (RS)", "expirada"),
+                                  ("MUN2604106", "Concurso ISS Caruaru", "aguardando")]:
+        Pista.objects.create(titulo=titulo, chave_orgao=chave, orgao=orgao_da_chave(chave, criar=True),
+                             status=status, chave_dedup=chave)
+    c = _publicar(ConcursosIndexPage.objects.get(), "caruaru", "Concurso de Caruaru", 4)
+    ConcursoPage.objects.filter(pk=c.pk).update(orgao=Orgao.objects.get(municipio="Caruaru"))
+    home = client.get("/").content.decode()
+    assert "ISS (2)" in home and "ISS em observação" not in home
+    iss = client.get("/?carreira=iss").content.decode()
+    assert '<a href="/caruaru/">ISS Caruaru (PE)</a>' in iss and "<li>ISS Cascavel (PR)</li>" in iss
+    assert "ISS Natal" not in iss and "ISS Pelotas" not in iss and "<li>ISS Caruaru" not in iss
 
 
 def test_painel_lista_concurso_sem_carreira(client, exemplo, django_user_model):

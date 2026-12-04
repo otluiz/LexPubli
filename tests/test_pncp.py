@@ -48,9 +48,24 @@ class PncpFalso:
     ("Concurso público nacional de projetos de arquitetura para a nova sede", False),
     ("Aquisição de gêneros alimentícios", False),
     ("Premiação do concurso público de fotografia", False),
+    # despesas em volta de um concurso, que viraram página (04/12/2026)
+    ("Contratação de passagens aéreas para professores convidados para compor Comissão Julgadora de concurso público "
+     "para provimento de cargo de professor", False),
+    ("Pagamento de honorários ao colaborador eventual para participar da banca de concurso público", False),
+    ("A prestação, pelo banco à contratante, de serviços bancários destinados à arrecadação das inscrições do "
+     "concurso público", False),
+    ("Contratação de clínica de psicologia para realizar exames do concurso público, banca", False),
+    ("Organização de concurso público para provimento de cargos, com arrecadação da taxa de inscrição", True),
 ])
 def test_objeto_de_concurso_publico(objeto, sim):
     assert pncp.e_concurso_publico(objeto) is sim
+
+
+def test_universidade_que_realiza_concurso_de_prefeitura_nao_e_o_orgao():
+    objeto = "CONTRATAÇÃO UFG/FUNAPE - Realização de concurso público para a Prefeitura Municipal de Ipameri"
+    assert pncp.de_terceiro("UNIVERSIDADE FEDERAL DE GOIAS", objeto)
+    assert not pncp.de_terceiro("MUNICIPIO DE IPAMERI", objeto)
+    assert not pncp.de_terceiro("UNIVERSIDADE FEDERAL DE GOIAS", "Realização de concurso público para técnicos")
 
 
 def test_contrato_e_contratacao_viram_sinais_e_publicam_a_chamada(db, exemplo):
