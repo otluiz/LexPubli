@@ -14,6 +14,7 @@ from django.core.cache import cache
 from django.core.exceptions import ValidationError
 from django.core.mail import EmailMessage
 from django.core.validators import validate_email
+from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -26,6 +27,7 @@ from .models import ConcursoPage, Interesse, PedidoInteresse
 
 log = logging.getLogger(__name__)
 VALIDADE = timedelta(days=7)
+GUARDA = timedelta(days=30)                # quem saiu de tudo é apagado depois disto
 POR_IP, POR_EMAIL = 10, 3                  # pedidos por hora
 
 
@@ -37,9 +39,8 @@ def _passou_do_limite(chave: str, limite: int) -> bool:
 
 
 def _ip(request) -> str:
-    # atrás do proxy (LEXPUBLI_HTTPS), o último IP é o que o nosso proxy escreveu
-    encaminhado = request.headers.get("X-Forwarded-For", "") if settings.LEXPUBLI_HTTPS else ""
-    return encaminhado.split(",")[-1].strip() or request.META.get("REMOTE_ADDR", "")
+    # pelo túnel, REMOTE_ADDR é o do cloudflared; o do visitante vem no cabeçalho da Cloudflare
+    return request.headers.get("Cf-Connecting-Ip") or request.META.get("REMOTE_ADDR", "")
 
 
 def _link(nome: str, *args) -> str:
@@ -138,12 +139,20 @@ def _aviso(i: Interesse) -> EmailMessage:
         "List-Unsubscribe": f"<{sair_url}>", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"})
 
 
+def limpar() -> dict:
+    """Cumpre os prazos da política de privacidade."""
+    agora, limite = timezone.now(), timezone.now() - GUARDA
+    return {"vencidos": PedidoInteresse.objects.filter(criado_em__lt=agora - VALIDADE).delete()[0],
+            "apagados": Interesse.objects.filter(
+                Q(consente_publicidade_em=None) | Q(publicidade_descadastrada_em__lt=limite),
+                descadastrado_em__lt=limite).delete()[0]}
+
+
 def avisar() -> dict:
     """Avisa quem confirmou e ainda não soube do estado atual do concurso. O
     estado avisado fica em cada interesse, gravado depois do envio: uma falha
     no meio não perde nem repete avisos (SPEC-0002 §7)."""
     r = {"enviados": 0, "falhas": 0}
-    r["vencidos"] = PedidoInteresse.objects.filter(criado_em__lt=timezone.now() - VALIDADE).delete()[0]
     ativos = (Interesse.objects.filter(descadastrado_em=None, concurso__live=True)
               .select_related("concurso__orgao").prefetch_related("concurso__sinais"))
     for i in ativos:

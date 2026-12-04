@@ -56,6 +56,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "concursos.middleware.EntradaPublicaMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "concursos.middleware.CabecalhosSegurancaMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -160,6 +161,11 @@ DEFAULT_FROM_EMAIL = os.environ.get("LEXPUBLI_EMAIL_REMETENTE", "LexPubli <nao-r
 EMAIL_BACKEND = f"django.core.mail.backends.{'smtp' if EMAIL_HOST else 'console'}.EmailBackend"
 if LEXPUBLI_CAPTURA_INTERESSE and not DEBUG and not (EMAIL_HOST and os.environ.get("LEXPUBLI_EMAIL_REMETENTE")):
     raise ImproperlyConfigured("LEXPUBLI_CAPTURA_INTERESSE=1 exige LEXPUBLI_EMAIL_HOST e LEXPUBLI_EMAIL_REMETENTE")
+# Quem responde pelos dados (LGPD, art. 9º, III) e o contato, na política de privacidade.
+LEXPUBLI_RESPONSAVEL = os.environ.get("LEXPUBLI_RESPONSAVEL", "")
+LEXPUBLI_CONTATO = os.environ.get("LEXPUBLI_CONTATO", "contato@lexpubli.com")
+if LEXPUBLI_CAPTURA_INTERESSE and not DEBUG and not LEXPUBLI_RESPONSAVEL:
+    raise ImproperlyConfigured("LEXPUBLI_CAPTURA_INTERESSE=1 exige LEXPUBLI_RESPONSAVEL (política de privacidade)")
 # Canais (D12): CANAL, nunca grupo. Só links; endereço vazio não aparece.
 LEXPUBLI_CANAL_TELEGRAM = os.environ.get("LEXPUBLI_CANAL_TELEGRAM", "")
 # Robô que posta no canal do Telegram (publicar_novidades). Vazio = não posta.
@@ -171,7 +177,8 @@ LEXPUBLI_CANAIS = [(nome, url) for nome, url in [
 ] if url]
 
 # --- Segurança ---------------------------------------------------------------
-# LEXPUBLI_HTTPS=1 quando o site é servido por HTTPS (proxy reverso na frente).
+# LEXPUBLI_HTTPS=1 quando o site é servido por HTTPS (túnel da Cloudflare na
+# frente). O redirect de http fica na EntradaPublicaMiddleware.
 LEXPUBLI_HTTPS = env_bool("LEXPUBLI_HTTPS", False)
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
@@ -179,7 +186,6 @@ X_FRAME_OPTIONS = "DENY"
 SESSION_COOKIE_HTTPONLY = True
 if LEXPUBLI_HTTPS:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = int(os.environ.get("LEXPUBLI_HSTS_SECONDS", "31536000"))

@@ -6,6 +6,7 @@ não executa JavaScript algum — JSON-LD (`application/ld+json`) é dado, não
 script executado, então `script-src 'none'` não o bloqueia.
 """
 from django.conf import settings
+from django.http import HttpResponseNotFound, HttpResponsePermanentRedirect
 
 CSP_PUBLICA = "; ".join([
     "default-src 'self'",
@@ -21,6 +22,28 @@ CSP_PUBLICA = "; ".join([
     "form-action 'self'",
     "frame-ancestors 'none'",
 ])
+
+
+class EntradaPublicaMiddleware:
+    """O que chega pelo túnel da Cloudflare (ADR-0006 §4). A borda dela põe o
+    Cf-Connecting-Ip em todo pedido e o visitante não consegue tirá-lo; quem
+    entra por SSH e o changedetection, dentro do compose, não o têm.
+
+    Pelo túnel, o painel e o webhook não existem, e http vira https. O
+    SECURE_SSL_REDIRECT do Django não serve: redirecionaria também o painel
+    por SSH (http://localhost) e o webhook (http://web:8000)."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+        self.so_interno = ("/" + settings.LEXPUBLI_ADMIN_PATH, "/webhooks/")
+
+    def __call__(self, request):
+        if "Cf-Connecting-Ip" in request.headers:
+            if (request.path_info.rstrip("/") + "/").startswith(self.so_interno):
+                return HttpResponseNotFound()
+            if settings.LEXPUBLI_HTTPS and not request.is_secure():
+                return HttpResponsePermanentRedirect("https://" + request.get_host() + request.get_full_path())
+        return self.get_response(request)
 
 
 class CabecalhosSegurancaMiddleware:
