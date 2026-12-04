@@ -704,6 +704,15 @@
    - [ ] Endpoint somente leitura dos dados públicos
    - [ ] Só depois: ligar LEXPUBLI_CAPTURA_TELEFONE (SPEC-0002 D10)
 
+** TODO [#A] ADR-0019: agentes do lado público e o modelo :ALINHAR_LexLearn:
+   PROPOSTO em 03/12.
+   docs/architecture/decisions/ADR-0019-agentes-do-lado-publico.md
+   Regra "cada agente no seu perímetro"; VM de agentes na rede do LexPubli;
+   modelo local em CPU; API externa só para o Atender, se a medição reprovar.
+   - [ ] Aceite
+   - [ ] Alinhar com a ADR-0014_LL o espaço da VM de agentes no gpu01
+   - [ ] Conjunto de 50 perguntas e medição (D5)
+
 ** TODO [#B] Portal mostra "provas disponíveis" via LexCorpus :ALINHAR_LexCorpus:
    A parte LIMPA das ideias #3/#5/#6: mostrar na página do concurso quantas
    provas anteriores existem, consultando SÓ o LexCorpus (que é o dono desse
