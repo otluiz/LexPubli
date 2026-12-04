@@ -51,3 +51,50 @@ def trilhas(razao: str, unidade: str = "", objeto: str = "") -> list[str]:
     if RE_JURIDICA_ORGAO.search(orgao) or RE_JURIDICA_OBJETO.search(obj):
         saida.append("juridica")
     return saida
+
+
+# --- Áreas do filtro da home --------------------------------------------------
+# Só exibição: a carreira do concurso (a que vai ao LexCorpus) continua sendo
+# gravada pelo curador (ADR-0004). A chamada do radar nasce sem ela, e sem esta
+# dedução ficaria fora do filtro. Pelo nome do órgão, a primeira que casar.
+AREA_DO_ORGAO = [(area, re.compile(padrao)) for area, padrao in [
+    ("controle", r"tribunal de contas|controladoria"),
+    ("juridica", r"procuradoria|advocacia|defensoria|ministerio publico"),
+    ("tribunais", r"tribunal|conselho nacional de justica|justica (federal|eleitoral|do trabalho)"),
+    ("fiscal", r"fazenda|financas|receita (federal|estadual)|tributa|tesouro nacional"),
+    ("policial", r"policia|penitenciari|bombeiro"),
+    ("legislativa", r"\bcamara\b|assembleia legislativa|senado"),
+    ("bancaria", r"\bbanco\b|caixa economica"),
+    ("educacao", r"educacao|universidade|instituto federal|colegio pedro ii"),
+    ("saude", r"saude|hospita"),
+]]
+RE_CONTROLE_OBJETO = re.compile(r"(?:auditor\w* )?(?:de |do )?controle (?:externo|interno)")
+INSTITUTOS, UNIVERSIDADES = "institutos-federais", "universidades-federais"
+
+
+def areas(nome: str, esfera: str, carreira: str = "", objeto: str = "") -> set[str]:
+    """As áreas do filtro em que o concurso aparece: a carreira do curador ou,
+    sem ela, a deduzida; e os grupos da Rede Federal e das universidades."""
+    orgao, obj = _plano(nome), _plano(objeto)
+    saida = {carreira} if carreira else set()
+    if esfera == "federal":
+        if RE_REDE_FEDERAL.search(orgao):
+            saida.add(INSTITUTOS)
+        elif "universidade" in orgao:            # UnB e Unilab não têm "federal" no nome
+            saida.add(UNIVERSIDADES)
+    if carreira:
+        return saida
+    do_orgao = next((area for area, padrao in AREA_DO_ORGAO if padrao.search(orgao)), None)
+    if do_orgao:
+        return saida | {do_orgao}
+    if RE_CONTROLE_OBJETO.search(obj):
+        saida.add("controle")
+    if RE_FISCAL_OBJETO.search(RE_CONTROLE_OBJETO.sub("", obj)):
+        saida.add("fiscal")
+    if RE_JURIDICA_OBJETO.search(obj):
+        saida.add("juridica")
+    if not saida and esfera == "municipal":
+        # prefeitura só entra no radar pelas trilhas fiscal e jurídica (ADR-0012), muitas vezes
+        # pela unidade compradora (Finanças), que o sinal não guarda
+        saida.add("fiscal")
+    return saida

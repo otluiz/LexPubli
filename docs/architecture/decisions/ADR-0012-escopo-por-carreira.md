@@ -68,6 +68,11 @@ outros concursos municipais seguem só contados.
 Universidades federais (69) ficam para depois desta medição: mesma lógica da
 Rede Federal, volume maior.
 
+> **Exibição (04/12/2026, pedido do dono do produto):** a home ganhou os
+> botões "Institutos Federais" e "Universidades Federais", com os concursos
+> que já entram pela esfera federal. Pistas e fontes próprias das
+> universidades continuam para depois.
+
 ### D2: Cada canal reconhece a carreira do seu jeito
 
 - **Pistas** (PCI, Gran, Estratégia): é o canal mais produtivo, porque os

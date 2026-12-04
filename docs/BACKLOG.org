@@ -326,7 +326,11 @@
    - [X] Páginas por carreira: filtro ?carreira= na home (combina com ?uf=),
          título da chamada conforme o documento, "Como funciona" corrigido e
          painel "Concursos sem carreira"
-   - [ ] Preencher a carreira dos concursos que o painel listar
+   - [X] Áreas deduzidas (trilhas.areas): a chamada do radar entra no filtro
+         mesmo sem carreira; botões "Institutos Federais" e "Universidades
+         Federais". Só exibição: a carreira do curador manda (ADR-0004)
+   - [ ] Preencher a carreira dos concursos que o painel listar (é a que vai
+         ao LexCorpus)
    - [ ] PRÓXIMO: captura de e-mail por concurso (SPEC-0002, aceita em 04/12),
          desligada por LEXPUBLI_CAPTURA_INTERESSE até o disparo funcionar (D6).
          Ocupa o lugar do bloco forte do LexLearn (seção Marketing)
