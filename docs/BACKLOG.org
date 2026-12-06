@@ -317,6 +317,17 @@
          título) fica de fora de propósito: liberar faria "Sefaz de São
          Paulo" virar a prefeitura. Rever se a medição mostrar perda
    - [ ] Anexo V do PLOA/LOA (anual)
+** TODO [#A] SPEC-0005: verificação de segurança antes de abrir o túnel
+   RASCUNHO em 06/12.
+   docs/architecture/specs/SPEC-0005-verificacao-de-seguranca-antes-de-abrir.md
+   Oito fases (código, imagem, Django, borda, ZAP, testes à mão, fronteira
+   com o LexLearn, dados); relatórios fora do git, em
+   ~/Workspace/Lex/ops-pendentes/seguranca/<data>/. Ativo só na cópia local.
+   - [ ] A-01: limite da captura com cache compartilhado (DatabaseCache)
+   - [ ] Regra de limite por IP e Bot Fight Mode na Cloudflare (6.7, 6.8)
+   - [ ] Primeira rodada completa, tabela de achados preenchida
+   - [ ] Nenhum ALTO aberto: só então o túnel fica público
+
 ** TODO [#A] RETOMAR AQUI (sessão de 04/12)
    - [X] PRs #19, #20 e #27 no ar no gpu01; pistas antigas limpas; páginas de
          ISS do Estratégia e do Gran ativadas
