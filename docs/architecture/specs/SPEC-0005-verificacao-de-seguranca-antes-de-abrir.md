@@ -11,7 +11,8 @@
 - Autor: Prof. Othon Luiz
 - Relacionados: ADR-0005 (fronteira com o LexLearn), ADR-0006 (isolamento
   físico; túnel da Cloudflare), SPEC-0002 (captura; limites por IP e por
-  e-mail), SPEC-0004 (boletim), `concursos/middleware.py`
+  e-mail), SPEC-0004 (boletim), ADR-0020 (perímetro e listas de
+  bloqueio), `concursos/middleware.py`
   (`EntradaPublicaMiddleware`, `CabecalhosSegurancaMiddleware`)
 
 ## Contexto
@@ -58,8 +59,8 @@ Depois, a mesma rodada a cada versão grande e, no mínimo, a cada trimestre.
 
 - **O ativo (varredura agressiva) nunca roda contra a produção.** Ele manda
   centenas de POSTs a `/interesse/`, o que geraria pedidos e e-mails de
-  confirmação reais. Ativo só contra uma cópia local, com o e-mail no
-  console (fase 5). Contra a produção, só o modo passivo.
+  confirmação reais. Ativo só contra uma cópia local, com um servidor de
+  e-mail que não existe (fase 5b). Contra a produção, só o modo passivo.
 - **Os relatórios não entram no repositório**, porque descrevem as falhas.
   Ficam em `~/Workspace/Lex/ops-pendentes/seguranca/AAAA-MM-DD/`, fora do
   git. Neste arquivo vai só a tabela de achados, sem o detalhe explorável.
@@ -204,6 +205,26 @@ Contra a cópia local da fase 5b, com o cabeçalho público
 | 6.8 | Regra na Cloudflare | conferir no painel da Cloudflare | limite de requisições por IP ligado; Bot Fight Mode ligado |
 | 6.9 | Logs | `docker compose logs web` depois de 6.1 a 6.4 | nenhum e-mail ou telefone por inteiro no log |
 
+Perímetro e listas (ADR-0020). Rodar contra a **produção**, pelo túnel, no
+mesmo dia em que as regras da Cloudflare forem ligadas ou mudadas. "De
+fora" quer dizer por uma VPN com saída fora do Brasil; "de nuvem", de uma
+VPS.
+
+| # | Teste | Como | Espera-se |
+|---|---|---|---|
+| 6.10 | Google continua entrando | Search Console → Inspeção de URL → "Testar URL publicada" numa página de concurso | página buscada com sucesso, sem desafio |
+| 6.11 | Visitante de fora | `curl -sI https://$DOMINIO/` de fora | 403 com `cf-mitigated: challenge`; no navegador, a página de verificação, e depois o portal |
+| 6.12 | Sair da lista de fora | de fora, `curl -s -o /dev/null -w '%{http_code}' -X POST https://$DOMINIO/interesse/sair/<token-de-teste>/` | 200: o "cancelar inscrição" do Gmail funciona de qualquer lugar |
+| 6.13 | Pedido de aviso de fora | de fora, POST a `/interesse/<slug>/` | 403, bloqueado por R2 |
+| 6.14 | Prévias dos canais | postar o link de uma página de concurso num chat privado do Telegram e do WhatsApp | aparece a prévia com título e imagem |
+| 6.15 | RSS de fora | de fora, `curl -s -o /dev/null -w '%{http_code}' https://$DOMINIO/novidades.xml` | 200 |
+| 6.16 | Data center | da VPS, `curl -sI https://$DOMINIO/` | 403 com `cf-mitigated: challenge` (R4) |
+| 6.17 | Listas da captura | pedir aviso com um e-mail de domínio descartável; depois com um e-mail posto na lista de bloqueio pelo painel | o descartável é recusado com mensagem; o bloqueado vê a página de sempre e nenhum e-mail sai |
+
+O Bot Fight Mode do plano gratuito não aceita exceção por rota. Se ele
+derrubar 6.12, 6.14 ou 6.15, ele é desligado: R3, R4 e L1 cobrem a
+raspagem.
+
 ### Fase 7: a fronteira com o LexLearn (gpu01)
 
 O portal não pode alcançar nada do LexLearn (ADR-0005, ADR-0006). De dentro
@@ -260,6 +281,9 @@ A rodada termina com a tabela preenchida e o commit testado registrado em
 - [ ] Nenhuma porta aberta em casa — provado por `nmap-casa.txt`
 - [ ] O lado público não alcança o LexLearn — provado por `fronteira.txt`
 - [ ] Nenhum segredo no histórico — provado por `gitleaks.json` vazio
+- [ ] O perímetro não quebra o Google, o "cancelar inscrição", o RSS nem
+      as prévias dos canais — provado pelos testes 6.10 a 6.17, registrados
+      em `$RODADA/perimetro.txt`
 - [ ] A-01 corrigido, com teste que conta os pedidos entre processos —
       provado por `pytest tests/test_interesse.py`
 
@@ -280,3 +304,4 @@ A rodada termina com a tabela preenchida e o commit testado registrado em
 | Data | Mudança |
 |---|---|
 | 2026-12-06 | Criada |
+| 2026-12-07 | Testes 6.10 a 6.17 do perímetro e das listas (ADR-0020) |

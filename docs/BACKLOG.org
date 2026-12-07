@@ -328,6 +328,20 @@
    - [ ] Primeira rodada completa, tabela de achados preenchida
    - [ ] Nenhum ALTO aberto: só então o túnel fica público
 
+** TODO [#A] ADR-0020: perímetro Brasil e listas de bloqueio
+   PROPOSTO em 07/12.
+   docs/architecture/decisions/ADR-0020-perimetro-e-listas-de-bloqueio.md
+   Na Cloudflare: R1 lista de IPs, R2 pedido de aviso só do Brasil, R3
+   desafio para quem é de fora, R4 desafio para data center, L1 limite.
+   Bots verificados, "sair da lista", RSS e prévias continuam livres.
+   - [ ] Regras R1 a R4 e rotas livres; testes 6.10 a 6.17 no mesmo dia
+   - [ ] Uma semana de eventos; L1 com o número medido
+   - [ ] Lista de domínios descartáveis e comando que a atualiza
+   - [ ] Tabela de hashes de e-mail bloqueado (LEXPUBLI_CHAVE_BLOQUEIO),
+         ação no painel, validade de 12 meses
+   - [ ] Parágrafo na política de privacidade (D5)
+   - [ ] Revisão semanal no primeiro mês (D6)
+
 ** TODO [#A] RETOMAR AQUI (sessão de 04/12)
    - [X] PRs #19, #20 e #27 no ar no gpu01; pistas antigas limpas; páginas de
          ISS do Estratégia e do Gran ativadas
