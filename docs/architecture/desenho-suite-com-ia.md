@@ -77,6 +77,7 @@ flowchart LR
 | Vender | Só o que o lead consentiu; sem produto, "quero saber quando abrir" | SPEC-0002 D9, D11 |
 | Cobrar | Não existe até o LexLearn ter cadastro, pagamento e autenticação | ADR-0007_LL |
 | Itinerário | Parser sem LLM; embeddings só propõem; "casado" só com 99% | ADR-0013_LL + Adendo A, ADR-0016 |
+| Portal público | Perímetro Brasil, desafio e listas de bloqueio na borda da Cloudflare, nunca no Django; pedido de aviso só do Brasil | ADR-0020 (proposto) |
 | Ponte | O LexCorpus transporta, não processa; o canal do LexLearn ainda está em estudo | ADR-0002, ADR-0010, ADR-0016 D4 |
 
 ## O que ainda não está decidido
@@ -84,5 +85,5 @@ flowchart LR
 - **Onde roda o agente Divulgar** e **a regra "cada agente no seu
   perímetro"**: propostas na ADR-0019 (VM de agentes na rede do LexPubli,
   modelo local em CPU, API externa só como exceção medida para o Atender).
-- O `ARQUITETURA-DA-SUITE.md`, fora dos repositórios, deve apontar para este
-  desenho.
+- **Como o Atender funciona no WhatsApp**: proposta na ADR-0018.
+- **O perímetro do portal e as listas de bloqueio**: proposta na ADR-0020.
