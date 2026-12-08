@@ -264,9 +264,12 @@ abrir ou aceitar com justificativa), **BAIXO** (registrar).
 
 | ID | Fase | Achado | Sev. | Decisão | PR / data |
 |---|---|---|---|---|---|
-| A-01 | 6.1 | O limite da captura usa o cache por processo; com 3 workers do gunicorn, o teto real é até 3× (o próprio código avisa) | MÉDIO | **Corrigir antes de abrir**: cache compartilhado (`DatabaseCache`, sem serviço novo) | |
+| A-01 | 6.1 | O limite da captura usa o cache por processo; com 3 workers do gunicorn, o teto real é até 3× (o próprio código avisa) | MÉDIO | **Corrigido**: cache `limites` no Postgres (`DatabaseCache`), só para os contadores; teste com outra conexão ao cache | branch `fix/a01-limite-compartilhado-soupsieve`, 07/12 |
 | A-02 | 3 | `check --deploy` avisa `W008`, sem `SECURE_SSL_REDIRECT` | BAIXO | Aceito: o redirect é da `EntradaPublicaMiddleware`, que não pode redirecionar o painel por SSH | 06/12 |
 | A-03 | 6.6 | O painel não tem segundo fator | BAIXO | Aceito enquanto o painel for 404 pelo túnel e só abrir por SSH ou Tailscale | 06/12 |
+| A-04 | 1 | `soupsieve` 2.10 (via wagtail > bs4) com CVE-2026-126190/126191/126193: DoS com seletor ou HTML do atacante. O portal não usa seletor vindo de fora e só o painel passa HTML ao bs4 | BAIXO | **Corrigido**: `soupsieve>=4.0.0` na imagem (Python 3.11.5+); o notebook (3.11.2) fica no 2.x | branch `fix/a01-limite-compartilhado-soupsieve`, 07/12 |
+| A-05 | 1 | bandit: `mark_safe` no JSON-LD (`templatetags/lexpubli.py:61`) e `urlopen` no `configurar_broker` | — | Falso positivo: o JSON-LD escapa `<`, `>` e `&` como o `json_script`; a URL do broker vem do `.env`, num comando de administrador | 07/12 |
+| A-06 | 2 | `trivy config`: o Dockerfile não tem `HEALTHCHECK` (DS-0026) | BAIXO | Aceito: o compose vigia o banco e o broker, e o `restart: unless-stopped` religa o portal se o processo cair | 07/12 |
 
 A rodada termina com a tabela preenchida e o commit testado registrado em
 `commit-testado.txt`.

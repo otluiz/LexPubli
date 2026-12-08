@@ -9,3 +9,6 @@ gunicorn>=23
 # Integração (contratos de eventos)
 pika>=1.3,<2              # mesmo cliente AMQP do LexCorpus
 jsonschema>=4.23,<5
+
+# Transitivas fixadas por segurança (SPEC-0005, fase 1)
+soupsieve>=4.0.0; python_full_version >= "3.11.5"   # via wagtail > bs4; CVE-2026-126190/126191/126193. O 4.x pede 3.11.5+; o notebook (3.11.2) fica no 2.x

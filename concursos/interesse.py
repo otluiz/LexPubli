@@ -10,7 +10,7 @@ import logging
 from datetime import timedelta
 
 from django.conf import settings
-from django.core.cache import cache
+from django.core.cache import caches
 from django.core.exceptions import ValidationError
 from django.core.mail import EmailMessage
 from django.core.validators import validate_email
@@ -32,10 +32,12 @@ POR_IP, POR_EMAIL = 10, 3                  # pedidos por hora
 
 
 def _passou_do_limite(chave: str, limite: int) -> bool:
-    # shortcut: o cache padrão é por processo (3 no gunicorn), então o teto real é até 3x; com
-    # tráfego público, usar um cache compartilhado
-    cache.add(chave, 0, 3600)
-    return cache.incr(chave) > limite
+    # no banco, para os 3 workers contarem juntos (SPEC-0005 A-01).
+    # shortcut: o incr do DatabaseCache lê e grava em dois passos; pedidos no mesmo instante podem
+    # passar um a mais. Se o abuso aparecer, trocar por UPDATE com F() numa tabela própria
+    limites = caches["limites"]
+    limites.add(chave, 0, 3600)
+    return limites.incr(chave) > limite
 
 
 def _ip(request) -> str:

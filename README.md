@@ -117,6 +117,7 @@ docs/                BACKLOG.org e ADRs (docs/architecture/decisions/)
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python manage.py migrate
+.venv/bin/python manage.py createcachetable    # contadores da captura (SPEC-0005 A-01)
 .venv/bin/python manage.py carregar_exemplo
 .venv/bin/python manage.py createsuperuser
 .venv/bin/python manage.py runserver
@@ -135,6 +136,7 @@ cp .env.example .env          # preencha LEXPUBLI_SECRET_KEY, POSTGRES_PASSWORD,
 docker compose --profile discovery up -d --build
 
 docker compose exec web python manage.py migrate
+docker compose exec web python manage.py createcachetable   # contadores da captura (SPEC-0005 A-01)
 docker compose exec web python manage.py carregar_exemplo
 docker compose exec web python manage.py createsuperuser
 ```

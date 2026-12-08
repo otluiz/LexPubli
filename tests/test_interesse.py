@@ -4,7 +4,8 @@ from datetime import timedelta
 
 import pytest
 from django.core import mail
-from django.core.cache import cache
+from django.core.cache import caches
+from django.core.cache.backends.db import DatabaseCache
 from django.core.management import call_command
 from django.utils import timezone
 
@@ -17,7 +18,7 @@ PEDIR = "/interesse/sefaz_al_2026/"
 @pytest.fixture
 def ligada(settings, exemplo):
     settings.LEXPUBLI_CAPTURA_INTERESSE = True
-    cache.clear()
+    caches["limites"].clear()
     return exemplo["concurso"]
 
 
@@ -73,6 +74,16 @@ def test_robo_email_invalido_e_excesso(client, ligada):
         client.post(PEDIR, {"email": "vitima@x.com"})
     assert len(mail.outbox) == 3                                 # não enche a caixa de ninguém
     assert [client.post(PEDIR, {"email": f"a{n}@x.com"}).status_code for n in range(6)][-1] == 429
+
+
+def test_limite_e_um_so_para_todos_os_workers(client, ligada):
+    # outro worker do gunicorn = outra conexão ao cache, sem a memória deste processo
+    outro_worker = caches.create_connection("limites")
+    assert isinstance(outro_worker, DatabaseCache)              # o locmem se divide por processo
+    for _ in range(3):
+        client.post(PEDIR, {"email": "vitima@x.com"})
+    assert outro_worker.get("interesse:email:vitima@x.com") == 3
+    assert outro_worker.get("interesse:ip:127.0.0.1") == 3
 
 
 def test_falha_no_envio_nao_promete(client, ligada, monkeypatch):
