@@ -78,8 +78,8 @@
    próprio em ~/LexPubli (git archive), redes, banco e broker próprios,
    portas só em 127.0.0.1 (8190, 5000, 15673), acesso por túnel SSH; nada do
    LexLearn montado ou ligado; o consumidor do LexCorpus NÃO é ligado.
-   - [ ] Deploy (script do dono do produto) + createsuperuser
-   - [ ] Teste do radar lá: coletar_pncp (1 rodada) e processar_pistas
+   - [X] Deploy (script do dono do produto) + createsuperuser
+   - [X] Teste do radar lá: coletar_pncp (1 rodada) e processar_pistas
    - [X] Agendar coletar_pncp, processar_pistas e sincronizar_changedetection
          1x/dia: cron do gpu01 às 03:10, 03:40 e 04:10, logs em ~/LexPubli/logs/
    - [X] VM do LexPubli criada no gpu01 (conferido em 08/12: bridge virbr-lp
