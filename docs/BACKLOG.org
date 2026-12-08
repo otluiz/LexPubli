@@ -344,6 +344,24 @@
    - [ ] Revisão semanal no primeiro mês (D6)
 
 ** TODO [#A] RETOMAR AQUI (sessão de 04/12)
+   ONDE PARAMOS (04/12, pausa do dono do produto). Próximos passos, em ordem:
+   1. [X] Deploy do #34 no gpu01 (04/12)
+   2. [ ] Conferir as saídas do coletar_pncp (releitura do caderno) e do
+          processar_pistas: Cascavel e Blumenau devem ter ganhado documento.
+          Só então o lote 2 da carga de ISS, um lote por dia
+   3. [ ] Detalhes da VM lexpubli: ~/Workspace/Lex/vm_lexpubli.sh (só leitura,
+          com sudo) -> vm_detalhes.txt; mais o acesso ssh e se há Docker nela
+   4. [ ] Roteiro da mudança do LexPubli do host para a VM: cópia, teste na VM,
+          volta possível, e o LexCorpus falando com o broker de lá
+   5. [ ] Conta no Resend e os registros DNS dele (a Cloudflare já recebe e
+          encaminha contato@ e othonluiz@; DMARC em p=none).
+          Conferir: ~/Workspace/Lex/conferir_dns.sh
+   6. [ ] Túnel da Cloudflare a partir da VM, só depois do item 4
+   7. [ ] Cron: coletar_pncp, processar_pistas, publicar_novidades e
+          avisar_interessados (os prazos da política dependem deste)
+   Decisões: lexpubli.com comprado na Cloudflare; site na VM do gpu01, não em
+   VPS; sem Google Workspace (não há CNPJ). lexpubli.com.br é de terceiro até
+   06/2027. Com advogado: marca no INPI e texto da política de privacidade
    - [X] PRs #19, #20 e #27 no ar no gpu01; pistas antigas limpas; páginas de
          ISS do Estratégia e do Gran ativadas
    - [ ] Carga inicial de 19 prefeituras das páginas de ISS, em lotes de 5 por
@@ -363,9 +381,14 @@
          "Fiscal" e fica em "Prefeituras"; botão "Conselhos profissionais"
    - [X] Filtro do PNCP: passagens aéreas, honorários, serviços bancários,
          clínica etc. viravam página de concurso
-   - [X] Tirar do ar no gpu01 as páginas que nasceram disso, depois do deploy
-         (~/Workspace/Lex/limpar_falsos_concursos.py): simulação de 08/12 achou
-         0 sinais e 0 páginas, nada a limpar
+   - [X] Gravado no gpu01 (04/12): 8 páginas falsas fora do ar, 68 títulos pela
+         fase do documento, 21 nomes de órgão corrigidos, CGU e TRF3 fundidos;
+         a simulação de 08/12 (limpar_falsos_concursos.py) achou 0 sinais e
+         0 páginas, nada a limpar
+   - [ ] Detran-SP 2026 (Agente Estadual de Trânsito) saiu do ar pelo documento
+         errado, mas o concurso existe: achar o edital e republicar
+   - [ ] Conferir "Ministério da Fazenda 2026" (é o da Receita?), "Estado do
+         Acre 2027" e "Estado do Rio de Janeiro 2027" (qual secretaria?)
    - [ ] Preencher a carreira dos concursos que o painel listar (é a que vai
          ao LexCorpus)
    - [X] Captura de e-mail por concurso (SPEC-0002): formulário, confirmação,
@@ -384,8 +407,8 @@
          canal do Telegram e texto pronto para o WhatsApp no painel
    - [ ] publicar_novidades no cron do gpu01; robô do Telegram só depois do
          portal público em https
-   - [ ] Dono do produto, para ligar a captura: domínio com SPF, DKIM e DMARC,
-         serviço de envio de e-mail e os canais de WhatsApp e Telegram
+   - [ ] Dono do produto, para ligar a captura: Resend, LEXPUBLI_RESPONSAVEL no
+         .env e os canais de WhatsApp e Telegram
 ** FEITO [#A] Página inicial e chamada ao LexLearn
    (13/10) A página inicial explica o portal e agrupa os concursos pela fase
    (no radar, inscrições abertas, em andamento); número de fontes = ativas
