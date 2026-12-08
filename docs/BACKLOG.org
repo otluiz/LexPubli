@@ -82,6 +82,8 @@
    - [ ] Teste do radar lá: coletar_pncp (1 rodada) e processar_pistas
    - [X] Agendar coletar_pncp, processar_pistas e sincronizar_changedetection
          1x/dia: cron do gpu01 às 03:10, 03:40 e 04:10, logs em ~/LexPubli/logs/
+   - [X] VM do LexPubli criada no gpu01 (conferido em 08/12: bridge virbr-lp
+         172.16.20.1/24 e vnet0 no ar), ainda sem uso
    - [ ] Quando o NVMe chegar: levar banco e volumes para a VM (pg_dump +
          volume do changedetection) e desligar o modo de teste no host
 ** FEITO [#A] Broker próprio do LexPubli (ADR-0005 §2a) :ALINHAR_LexCorpus:
@@ -127,23 +129,28 @@
    Compra: adaptador PCIe x4 → M.2 NVMe (passivo, sem bifurcação) + SSD
    M.2 2280 TLC com DRAM; ideal com PLP (Kingston DC2000B) ou NAS (WD Red
    SN700). O slot é PCIe 3.0: SSD Gen4 funciona, a ~3,5 GB/s.
-   - [ ] Comprar e instalar; conferir em lspci -tv que o NVMe ficou sob
+   - [ ] Comprar e instalar (08/12: NVMe ainda não comprado, no monitor de
+         preços do dono do produto); conferir em lspci -tv que o NVMe ficou sob
          00:01.0 ou 00:03.0 (CPU), não no chipset; e que a GPU não cobre o slot
    - [X] ADR-0006 escrito (PROPOSTO em 13/10): VM KVM, NVMe e 2ª placa de
          rede em passthrough, VLAN 20 em porta dedicada do MikroTik,
          Cloudflare Tunnel de dentro da VM, editais e backups por PULL do
          lado do LexLearn, AMQPS
    - [ ] Aceite do dono do produto (aguarda a verificação física abaixo)
-   - [ ] VERIFICAÇÃO FÍSICA na Machinist (dono do produto, longe do gpu01
-         em 13/10; foto prevista para algumas horas depois). Antes de
-         qualquer compra:
-         - [ ] Foto de perto do slot de SSD visto na foto antiga, com a
-               serigrafia ("M.2 SATA", "NGFF", "NVMe"); o Kingston NV3
-               está nele ou em outro slot? (o lspci só mostra UM M.2 NVMe,
-               ocupado, e nenhum controlador SATA ativo)
-         - [ ] Quantos conectores RJ-45 na traseira; na BIOS, "Onboard
-               LAN"/"LAN2" desabilitado? (o lspci só mostra a Realtek
-               06:00.0; a porta 00:1c.0 do chipset está vazia)
+   - [-] VERIFICAÇÃO FÍSICA na Machinist. Antes de qualquer compra:
+         - [-] Slot de SSD: em 08/12 o dono do produto achou um slot M.2
+               EMBAIXO da GPU (as fotos não o mostram; para usar, tirar a
+               GPU, instalar o M.2 e recolocar a GPU). Falta, com a GPU
+               fora: o Kingston NV3 está nele, e qual a serigrafia ("M.2
+               SATA", "NGFF", "NVMe")? O lspci só mostra UM M.2 NVMe,
+               ocupado, e nenhum controlador SATA ativo; se o slot for
+               SATA, vale o adaptador PCIe x4 nas portas 00:01.0/00:03.0
+         - [-] RJ-45: DUAS na traseira, cabeadas e com as luzes acesas, mas
+               o SO só vê UMA (08/12: lspci só lista a Realtek RTL8111 em
+               07:00.0, nada em USB; ip -br addr só tem lan0). Falta, na
+               mesma visita da GPU: na BIOS, "Onboard LAN"/"LAN2"
+               desabilitado? Se não houver opção, a 2ª porta não é uma
+               controladora própria e a rede vai por placa PCIe
          - [ ] Se há SATA desligado na BIOS
          Depois: reler lspci -tv e os grupos IOMMU e ajustar o ADR-0006
          (disco: NVMe por adaptador x M.2 SATA; rede: 2ª Ethernet de
