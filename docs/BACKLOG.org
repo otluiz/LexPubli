@@ -80,8 +80,8 @@
    LexLearn montado ou ligado; o consumidor do LexCorpus NÃO é ligado.
    - [ ] Deploy (script do dono do produto) + createsuperuser
    - [ ] Teste do radar lá: coletar_pncp (1 rodada) e processar_pistas
-   - [ ] Agendar coletar_pncp, processar_pistas e sincronizar_changedetection
-         1x/dia (depois do teste do PNCP)
+   - [X] Agendar coletar_pncp, processar_pistas e sincronizar_changedetection
+         1x/dia: cron do gpu01 às 03:10, 03:40 e 04:10, logs em ~/LexPubli/logs/
    - [ ] Quando o NVMe chegar: levar banco e volumes para a VM (pg_dump +
          volume do changedetection) e desligar o modo de teste no host
 ** FEITO [#A] Broker próprio do LexPubli (ADR-0005 §2a) :ALINHAR_LexCorpus:
@@ -249,8 +249,8 @@
          não documentada, e depois a API documentada). Medir o volume diário
          (contratos: ~6 mil/dia em páginas de 500; dispensa: ~2 mil/dia em
          páginas de 50) e o limite real antes de agendar
-   - [ ] Agendar coletar_pncp 1x/dia no gpu01 (cron do host ou serviço do
-         compose), de madrugada
+   - [X] Agendar coletar_pncp 1x/dia no gpu01 (cron do host ou serviço do
+         compose), de madrugada: 03:10, retroativo desde 01/01 em 15 dias/noite
    - [X] Pistas dos sites de concursos (13/10): Fonte tipo "pista" (onda P:
          Gran e Estratégia por RSS, PCI pela listagem de notícias; JC
          Concursos inativa, 403). O aviso NÃO vira Descoberta: cada linha que
@@ -374,8 +374,8 @@
          em 30 dias. Revisar com advogado antes de divulgar o portal
    - [X] HTTPS pelo túnel da Cloudflare: painel e webhook dão 404 por ele, e
          seguem funcionando por SSH e dentro do compose
-   - [ ] Antes de ligar: envio testado em provedores diferentes e
-         avisar_interessados no cron
+   - [ ] Antes de ligar: envio testado em provedores diferentes
+   - [X] avisar_interessados no cron do gpu01 às 03:50 (08/12)
    - [ ] Mudar o LexPubli do host do gpu01 para a VM lexpubli (já existe, em
          172.16.20.0/24) e só então abrir o túnel para lexpubli.com
    - [X] Conteúdo do canal (SPEC-0002 D15): RSS em /novidades.xml, post no
