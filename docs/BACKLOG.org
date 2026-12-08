@@ -323,7 +323,8 @@
    Oito fases (código, imagem, Django, borda, ZAP, testes à mão, fronteira
    com o LexLearn, dados); relatórios fora do git, em
    ~/Workspace/Lex/ops-pendentes/seguranca/<data>/. Ativo só na cópia local.
-   - [ ] A-01: limite da captura com cache compartilhado (DatabaseCache)
+   - [X] A-01: limite da captura com cache compartilhado (DatabaseCache);
+         PR #38 no ar no gpu01 em 07/12, com o #39 (A-07)
    - [ ] Regra de limite por IP e Bot Fight Mode na Cloudflare (6.7, 6.8)
    - [ ] Primeira rodada completa, tabela de achados preenchida
    - [ ] Nenhum ALTO aberto: só então o túnel fica público
