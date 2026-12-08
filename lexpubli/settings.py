@@ -94,6 +94,13 @@ DATABASES = {
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+# `limites`: contadores da captura no banco, para os workers do gunicorn
+# somarem juntos (SPEC-0005 A-01). Tabela criada por `createcachetable`.
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"},
+    "limites": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "lexpubli_limites"},
+}
+
 LANGUAGE_CODE = "pt-br"
 TIME_ZONE = "America/Sao_Paulo"
 USE_I18N = True

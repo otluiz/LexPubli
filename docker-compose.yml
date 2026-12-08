@@ -3,6 +3,7 @@
 #   cp .env.example .env    # e preencha
 #   docker compose up -d --build       # o broker-init configura o RabbitMQ sozinho
 #   docker compose exec web python manage.py migrate
+#   docker compose exec web python manage.py createcachetable
 #   docker compose exec web python manage.py carregar_exemplo
 #   docker compose exec web python manage.py createsuperuser
 #
