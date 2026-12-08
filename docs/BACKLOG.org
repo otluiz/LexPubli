@@ -347,8 +347,9 @@
    - [X] PRs #19, #20 e #27 no ar no gpu01; pistas antigas limpas; páginas de
          ISS do Estratégia e do Gran ativadas
    - [ ] Carga inicial de 19 prefeituras das páginas de ISS, em lotes de 5 por
-         dia (~/Workspace/Lex/carga_inicial_iss.py): lote 1 gravado em 04/12;
-         conferir o processar_pistas antes do lote 2
+         dia (~/Workspace/Lex/carga_inicial_iss.py): lote 1 em 04/12 (4 confirmadas,
+         Pelotas aguardando), lote 2 em 08/12; faltam 9. Antes de cada lote,
+         ~/Workspace/Lex/conferir_lote_iss.py
    - [X] Contrato genérico de prefeitura com pista de ISS vira sinal (caso
          Cascavel), e a queda do PNCP não dá mais a pista por buscada
    - [X] Páginas por carreira: filtro ?carreira= na home (combina com ?uf=),
