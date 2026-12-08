@@ -357,17 +357,20 @@
           encaminha contato@ e othonluiz@; DMARC em p=none).
           Conferir: ~/Workspace/Lex/conferir_dns.sh
    6. [ ] Túnel da Cloudflare a partir da VM, só depois do item 4
-   7. [ ] Cron: coletar_pncp, processar_pistas, publicar_novidades e
-          avisar_interessados (os prazos da política dependem deste)
+   7. [X] Cron: coletar_pncp, processar_pistas, publicar_novidades e
+          avisar_interessados (os prazos da política dependem deste);
+          publicar_novidades às 04:20 desde 08/12, sem token não posta
    Decisões: lexpubli.com comprado na Cloudflare; site na VM do gpu01, não em
    VPS; sem Google Workspace (não há CNPJ). lexpubli.com.br é de terceiro até
    06/2027. Com advogado: marca no INPI e texto da política de privacidade
    - [X] PRs #19, #20 e #27 no ar no gpu01; pistas antigas limpas; páginas de
          ISS do Estratégia e do Gran ativadas
    - [ ] Carga inicial de 19 prefeituras das páginas de ISS, em lotes de 5 por
-         dia (~/Workspace/Lex/carga_inicial_iss.py): lote 1 em 04/12 (4 confirmadas,
-         Pelotas aguardando), lote 2 em 08/12; faltam 9. Antes de cada lote,
-         ~/Workspace/Lex/conferir_lote_iss.py
+         dia (~/Workspace/Lex/Arqs-diversos/carga_inicial_iss.py): lote 1 em 04/12
+         (4 confirmadas, Pelotas aguardando), lote 2 em 08/12; faltam 9.
+         Campinas e BH adiadas por 503 do PNCP em 08/12 (instabilidade:
+         o curl da mesma noite deu 200). Antes de cada lote,
+         ~/Workspace/Lex/Arqs-diversos/conferir_lote_iss.py
    - [X] Contrato genérico de prefeitura com pista de ISS vira sinal (caso
          Cascavel), e a queda do PNCP não dá mais a pista por buscada
    - [X] Páginas por carreira: filtro ?carreira= na home (combina com ?uf=),
@@ -405,7 +408,7 @@
          172.16.20.0/24) e só então abrir o túnel para lexpubli.com
    - [X] Conteúdo do canal (SPEC-0002 D15): RSS em /novidades.xml, post no
          canal do Telegram e texto pronto para o WhatsApp no painel
-   - [ ] publicar_novidades no cron do gpu01; robô do Telegram só depois do
+   - [X] publicar_novidades no cron do gpu01 (04:20, 08/12); robô do Telegram só depois do
          portal público em https
    - [ ] Dono do produto, para ligar a captura: Resend, LEXPUBLI_RESPONSAVEL no
          .env e os canais de WhatsApp e Telegram
