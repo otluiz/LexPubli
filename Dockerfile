@@ -9,6 +9,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     LEXPUBLI_MEDIA_ROOT=/data/media \
     LEXPUBLI_PNCP_CADERNO=/data/pncp
 
+# Correções de segurança do Debian e do setuptools que a imagem base ainda não
+# trouxe (SPEC-0005, fase 2: Trivy).
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --upgrade setuptools wheel
+
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install -r requirements.txt

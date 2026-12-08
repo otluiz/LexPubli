@@ -270,6 +270,7 @@ abrir ou aceitar com justificativa), **BAIXO** (registrar).
 | A-04 | 1 | `soupsieve` 2.10 (via wagtail > bs4) com CVE-2026-126190/126191/126193: DoS com seletor ou HTML do atacante. O portal não usa seletor vindo de fora e só o painel passa HTML ao bs4 | BAIXO | **Corrigido**: `soupsieve>=4.0.0` na imagem (Python 3.11.5+); o notebook (3.11.2) fica no 2.x | branch `fix/a01-limite-compartilhado-soupsieve`, 07/12 |
 | A-05 | 1 | bandit: `mark_safe` no JSON-LD (`templatetags/lexpubli.py:61`) e `urlopen` no `configurar_broker` | — | Falso positivo: o JSON-LD escapa `<`, `>` e `&` como o `json_script`; a URL do broker vem do `.env`, num comando de administrador | 07/12 |
 | A-06 | 2 | `trivy config`: o Dockerfile não tem `HEALTHCHECK` (DS-0026) | BAIXO | Aceito: o compose vigia o banco e o broker, e o `restart: unless-stopped` religa o portal se o processo cair | 07/12 |
+| A-07 | 2 | Trivy na imagem: 6 HIGH no `libpam` (CVE-2025-6020, Debian 12.15 da base) e 2 HIGH no `jaraco.context` e no `wheel` embutidos no `setuptools` da base | MÉDIO | **Corrigido**: `apt-get upgrade` e `setuptools`/`wheel` atualizados no Dockerfile; Trivy zerado na imagem nova | branch `fix/imagem-pam-setuptools`, 07/12 |
 
 A rodada termina com a tabela preenchida e o commit testado registrado em
 `commit-testado.txt`.
