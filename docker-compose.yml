@@ -75,6 +75,22 @@ services:
       resources:
         limits: {cpus: "1", memory: 512M}
 
+  # Túnel da Cloudflare (ADR-0006 §4): só conexão de saída, nenhuma porta.
+  # Publica só o portal; o EntradaPublicaMiddleware dá 404 ao painel e ao
+  # webhook pelo túnel. O destino (http://web:8000) é configurado no painel
+  # da Cloudflare. Só com o perfil: docker compose --profile publico up -d
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    profiles: ["publico"]
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}   # vazio fora do perfil publico
+    depends_on: [web]
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits: {cpus: "0.5", memory: 128M}
+
   # Broker próprio (ADR-0005 §2a): vhost `lexpubli`, sem o usuário guest.
   # O administrador só serve à gestão e ao broker-init; o worker e o LexCorpus
   # usam usuários de permissão mínima (configurar_broker).
