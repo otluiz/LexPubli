@@ -82,10 +82,26 @@
    - [X] Teste do radar lá: coletar_pncp (1 rodada) e processar_pistas
    - [X] Agendar coletar_pncp, processar_pistas e sincronizar_changedetection
          1x/dia: cron do gpu01 às 03:10, 03:40 e 04:10, logs em ~/LexPubli/logs/
-   - [X] VM do LexPubli criada no gpu01 (conferido em 08/12: bridge virbr-lp
-         172.16.20.1/24 e vnet0 no ar), ainda sem uso
-   - [ ] Quando o NVMe chegar: levar banco e volumes para a VM (pg_dump +
-         volume do changedetection) e desligar o modo de teste no host
+   - [X] VM do LexPubli criada no gpu01 (bridge virbr-lp 172.16.20.1/24,
+         NAT do libvirt; VM 172.16.20.10, 4 vCPU, 8 GiB, qcow2 de 80 GB)
+   - [X] MUDANÇA PARA A VM em 08/12 (decisão do dono do produto: agora,
+         com qcow2, sem esperar o NVMe). Diretório ~/LexPubli do host e os
+         5 volumes copiados por tar; migrate sem pendências; portal 200,
+         PNCP e changedetection respondem; as 5 linhas do cron foram para o
+         crontab da VM (fuso America/Sao_Paulo) e no host ficaram
+         comentadas com "#MOVIDO-VM". A cópia antiga da VM (código de
+         12/11, sem cron) está em ~/LexPubli.antigo-1311 e
+         ~/pgdata-vm-1311.tgz, na VM
+   - [ ] Host parado (stop, não down) como volta possível até 15/12; depois
+         docker compose down no host, sem -v até confirmar o backup da VM
+   - [ ] Quando o NVMe chegar: copiar o qcow2 para ele, com a VM desligada
+   - [ ] Diferenças do ADR-0006 que continuam abertas: disco sem LUKS e
+         fora do NVMe; rede pelo NAT do libvirt, não VLAN no MikroTik; sem
+         AMQPS; testes de fronteira do §Implantação 5 ainda não rodados
+   - [ ] Canal LexCorpus → broker na VM: a VM coleta (192.168.122.x) não
+         alcança a rede virbr-lp (o libvirt recusa); precisa de regra só
+         para a 5672 e de revisão do mapa da suíte
+   - [ ] Backup da VM: o lexlearn-backup copiava os volumes do host?
 ** FEITO [#A] Broker próprio do LexPubli (ADR-0005 §2a) :ALINHAR_LexCorpus:
    CLOSED: 2026-10-13
    - [X] rabbitmq 3.13.7 sempre no ar, vhost lexpubli, sem guest, volume e
@@ -333,6 +349,8 @@
    - [X] A-01: limite da captura com cache compartilhado (DatabaseCache);
          PR #38 no ar no gpu01 em 07/12, com o #39 (A-07)
    - [ ] Regra de limite por IP e Bot Fight Mode na Cloudflare (6.7, 6.8)
+   - [ ] VM: deixar só a chave do gpu01 no authorized_keys (hoje 4, vindas
+         do cloud-init, com celular e ecomp) e tirar o sudo sem senha
    - [ ] Primeira rodada completa, tabela de achados preenchida
    - [ ] Nenhum ALTO aberto: só então o túnel fica público
 
@@ -356,9 +374,9 @@
    2. [ ] Conferir as saídas do coletar_pncp (releitura do caderno) e do
           processar_pistas: Cascavel e Blumenau devem ter ganhado documento.
           Só então o lote 2 da carga de ISS, um lote por dia
-   3. [ ] Detalhes da VM lexpubli: ~/Workspace/Lex/vm_lexpubli.sh (só leitura,
+   3. [X] Detalhes da VM lexpubli: ~/Workspace/Lex/Arqs-diversos/vm_lexpubli.sh (só leitura,
           com sudo) -> vm_detalhes.txt; mais o acesso ssh e se há Docker nela
-   4. [ ] Roteiro da mudança do LexPubli do host para a VM: cópia, teste na VM,
+   4. [X] Roteiro da mudança do LexPubli do host para a VM (feito em 08/12): cópia, teste na VM,
           volta possível, e o LexCorpus falando com o broker de lá
    5. [ ] Conta no Resend e os registros DNS dele (a Cloudflare já recebe e
           encaminha contato@ e othonluiz@; DMARC em p=none).
@@ -411,8 +429,8 @@
          seguem funcionando por SSH e dentro do compose
    - [ ] Antes de ligar: envio testado em provedores diferentes
    - [X] avisar_interessados no cron do gpu01 às 03:50 (08/12)
-   - [ ] Mudar o LexPubli do host do gpu01 para a VM lexpubli (já existe, em
-         172.16.20.0/24) e só então abrir o túnel para lexpubli.com
+   - [X] Mudar o LexPubli do host do gpu01 para a VM lexpubli (08/12); o
+         túnel para lexpubli.com sai da VM, depois da SPEC-0005
    - [X] Conteúdo do canal (SPEC-0002 D15): RSS em /novidades.xml, post no
          canal do Telegram e texto pronto para o WhatsApp no painel
    - [X] publicar_novidades no cron do gpu01 (04:20, 08/12); robô do Telegram só depois do
