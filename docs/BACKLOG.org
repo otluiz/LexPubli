@@ -148,7 +148,7 @@
    - [ ] Comprar e instalar (08/12: NVMe ainda não comprado, no monitor de
          preços do dono do produto); conferir em lspci -tv que o NVMe ficou sob
          00:01.0 ou 00:03.0 (CPU), não no chipset; e que a GPU não cobre o slot
-   - [X] ADR-0006 escrito (PROPOSTO em 13/10): VM KVM, NVMe e 2ª placa de
+   - [X] ADR-0006 escrito (PROPOSTO em 13/10; ACEITO em 08/12, fase 1 no ar): VM KVM, NVMe e 2ª placa de
          rede em passthrough, VLAN 20 em porta dedicada do MikroTik,
          Cloudflare Tunnel de dentro da VM, editais e backups por PULL do
          lado do LexLearn, AMQPS
