@@ -455,7 +455,8 @@
    - [X] HTTPS pelo túnel da Cloudflare: painel e webhook dão 404 por ele, e
          seguem funcionando por SSH e dentro do compose
    - [ ] Antes de ligar: envio testado em provedores diferentes
-   - [X] avisar_interessados no cron do gpu01 às 03:50 (08/12)
+   - [X] avisar_interessados no cron às 03:50: no host do gpu01 em 08/12; ficou
+         de fora na mudança para a VM e entrou no cron da VM em 09/12
    - [X] Mudar o LexPubli do host do gpu01 para a VM lexpubli (08/12); o
          túnel para lexpubli.com sai da VM, depois da SPEC-0005
    - [X] Conteúdo do canal (SPEC-0002 D15): RSS em /novidades.xml, post no
