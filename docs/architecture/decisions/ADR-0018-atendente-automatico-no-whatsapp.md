@@ -215,7 +215,8 @@ amostragem.
 ## Ordem de implementação
 
 1. Onde roda o modelo do lado público: proposto na ADR-0019 (VM de
-   agentes na rede do LexPubli, modelo local em CPU, API externa só como
+   modelo, separada da VM de canais do n8n, na rede do LexPubli; modelo
+   local em CPU, API externa só como
    exceção medida para o Atender, fase zero sem modelo; D2 a D6).
 2. Número na API oficial do WhatsApp Business e n8n na VM de canais
    (ADR-0019 D2). O número é o **chip próprio do projeto** comprado em
