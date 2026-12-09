@@ -83,7 +83,7 @@ flowchart LR
 ## O que ainda não está decidido
 
 - **Onde roda o agente Divulgar** e **a regra "cada agente no seu
-  perímetro"**: propostas na ADR-0019 (VM de agentes na rede do LexPubli,
-  modelo local em CPU, API externa só como exceção medida para o Atender).
+  perímetro"**: propostas na ADR-0019 (VM de canais, com o n8n, e VM de modelo,
+  na rede do LexPubli; modelo local em CPU, API externa só como exceção medida para o Atender).
 - **Como o Atender funciona no WhatsApp**: proposta na ADR-0018.
 - **O perímetro do portal e as listas de bloqueio**: proposta na ADR-0020.

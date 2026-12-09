@@ -2,13 +2,17 @@
      Função:   transforma em decisão a regra "cada agente no seu perímetro"
                do desenho da suíte e diz onde rodam os agentes do lado
                público (Divulgar e Atender) e o modelo de linguagem que eles
-               usam: uma VM de agentes na rede do LexPubli, com modelo local
-               em CPU; API externa só como exceção medida para o Atender. -->
+               usam: duas VMs na rede do LexPubli (canais, com o n8n; e
+               modelo, sem exposição), com modelo local em CPU; API externa
+               só como exceção medida para o Atender. -->
 
 # ADR-0019: Agentes do lado público e o modelo que eles usam
 
 - Status: **Proposto**
 - Data: 2026-12-03
+- Revisado: 2026-12-09 (D2: a VM de agentes se divide em duas, separadas
+  pela exposição: VM de canais, com o n8n, e VM de modelo, sem porta para a
+  internet; recursos dependem do alinhamento com a ADR-0014_LL)
 - Autor: Prof. Othon Luiz
 - Relacionados: ADR-0005 (fronteira com o LexLearn), ADR-0006 (isolamento
   físico no gpu01; VM e rede do LexPubli), ADR-0015 (vitrine), ADR-0018
@@ -66,30 +70,48 @@ Vale para qualquer agente da suíte, de agora em diante:
    SPEC-0002 não é contexto de agente. O Atender vê só a mensagem de quem
    escreveu.
 
-### D2: Uma VM de agentes, na rede do LexPubli
+### D2: Duas VMs na rede do LexPubli, separadas pela exposição
 
-- Os agentes do lado público rodam numa **VM própria**, na mesma rede
-  isolada da VM do LexPubli (ADR-0006 §3), e não dentro dela.
-- **Por que separada:** o modelo disputa CPU e memória, e a VM do portal é
-  a que está na internet. Separar evita que um pico do modelo derrube o
-  portal e que o runtime do modelo aumente a superfície da VM exposta.
-- A VM de agentes roda o **n8n** (ADR-0018 D1) e o **runtime do modelo**
-  (D3). Não tem porta aberta para a internet: o WhatsApp chega pelo webhook
-  da API oficial, publicado pelo mesmo túnel de saída da ADR-0006 §4.
-- **O que ela alcança no LexPubli:** o endpoint somente leitura dos dados
-  públicos (ADR-0018 D5) e um endpoint que **só cria rascunho** no painel,
-  para o Divulgar. Nenhum acesso direto ao PostgreSQL do portal.
-- **O que ela não alcança:** nada do lado do LexLearn. A regra de rede da
-  ADR-0006 (conexão entre as redes só parte do lado do LexLearn) continua
-  igual.
-- **Recursos iniciais:** 6 vCPU e 12 GiB, com limite de CPU no libvirt para
-  não competir com o núcleo. O número final sai da medição da D5 e precisa
-  caber no orçamento de máquina da ADR-0014_LL.
+Os agentes do lado público rodam fora da VM do portal, na mesma rede
+isolada dela (ADR-0006 §3), em **duas VMs**:
+
+| | VM de canais | VM de modelo |
+|---|---|---|
+| O que roda | **n8n** (ADR-0018 D1), que orquestra o Atender e o Divulgar; depois, o Chatwoot (backlog, etapa 3, com ADR própria) | o **runtime do modelo** (D3) |
+| Exposição | recebe os webhooks da API oficial do WhatsApp e do Telegram pela Cloudflare (ADR-0020 D8), com conector `cloudflared` próprio, só de saída; sem porta aberta | nenhuma: só responde ao n8n |
+| Credenciais | token da API do WhatsApp, bot do Telegram | nenhuma |
+| Alcança | o endpoint somente leitura dos dados públicos (ADR-0018 D5), o endpoint que **só cria rascunho** no painel (Divulgar) e a porta do modelo | nada; não abre conexão para fora, salvo atualização |
+| Recursos iniciais | 2 vCPU, 4 GiB | 8 vCPU, 16 GiB |
+
+- **Por que fora da VM do portal:** o modelo disputa CPU e memória, e a VM
+  do portal é a que está na internet. Separar evita que um pico do modelo
+  derrube o portal e que o runtime do modelo aumente a superfície da VM
+  exposta.
+- **Por que duas, e não uma (revisão de 09/12):** o critério é a
+  exposição, não o desempenho. A VM de canais é a peça que recebe chamada
+  de fora e guarda credenciais; a de modelo é a pesada e não precisa ver a
+  internet. Separadas:
+  - quem comprometer o n8n não ganha uma máquina com CPU sobrando, nem o
+    runtime do modelo;
+  - um pico do modelo não atrasa o webhook (a Meta reenvia ou desiste
+    quando ele demora);
+  - o modelo troca ou reinicia sem derrubar os canais.
+- **Nenhuma das duas acessa o PostgreSQL do portal** nem alcança o lado do
+  LexLearn. A regra de rede da ADR-0006 (conexão entre as redes só parte do
+  lado do LexLearn) continua igual. Dentro da rede do LexPubli, o firewall
+  deixa a VM de canais falar só com a porta do modelo e com os dois
+  endpoints do portal.
+- **Recursos:** os números da tabela são o começo, com limite de CPU no
+  libvirt para não competir com o núcleo. O da VM de modelo sai da medição
+  da D5. Somados (10 vCPU e 20 GiB, contra 6 vCPU e 12 GiB da proposta de
+  03/12), **precisam caber no orçamento de máquina da ADR-0014_LL**: o
+  gpu01 tem folga hoje, mas é a máquina do núcleo, e esse alinhamento vem
+  antes de a D2 ser aceita.
 
 ### D3: Modelo local, pequeno, em CPU, como padrão
 
 - Os dois agentes usam por padrão um **modelo aberto pequeno, quantizado,
-  rodando em CPU** na VM de agentes. Qual modelo exatamente se escolhe na
+  rodando em CPU** na VM de modelo (D2). Qual modelo exatamente se escolhe na
   medição da D5, e a troca é de configuração, não de código.
 - **Por quê:**
   - **os dados ficam em casa:** a mensagem do candidato não sai da
@@ -146,7 +168,7 @@ oficial, o número e o endpoint.
 agente novo. O lado público ganha IA sem tocar a GPU do núcleo. A conversa
 do candidato fica na máquina do projeto por padrão.
 
-**Negativas.** Mais uma VM para operar. Modelo pequeno em CPU redige pior e
+**Negativas.** Duas VMs a mais para operar. Modelo pequeno em CPU redige pior e
 mais devagar que um modelo grande. O endpoint de rascunho é mais uma porta
 de escrita no portal, ainda que restrita. A máquina passa a dividir CPU e
 memória entre núcleo, portal e agentes.
@@ -160,6 +182,9 @@ medição justificar.
 - **Usar o Ollama do gpu01.** Melhor modelo e mais rápido, mas é o lado
   público tocando o núcleo e disputando o único modelo carregado.
   Rejeitada (ADR-0004_LL, ADR-0008_LL, D1).
+- **Uma VM de agentes só, com o n8n e o modelo juntos** (proposta de
+  03/12). Uma VM a menos, mas põe a peça exposta, com credenciais, na
+  mesma máquina da peça pesada. Substituída pela D2 em 09/12.
 - **Rodar o modelo dentro da VM do portal.** Uma VM a menos, mas o modelo
   disputa recursos com o portal e aumenta a superfície da VM que está na
   internet. Rejeitada pela D2.
@@ -172,8 +197,9 @@ medição justificar.
 
 ## Ordem de implementação
 
-1. Alinhar com a ADR-0014_LL o espaço da VM de agentes na máquina.
-2. Criar a VM de agentes na rede do LexPubli, com n8n e o runtime do modelo.
+1. Alinhar com a ADR-0014_LL o espaço das duas VMs na máquina.
+2. Criar a VM de canais (n8n, `cloudflared` próprio) e a VM de modelo na
+   rede do LexPubli, com o firewall da D2.
 3. Endpoint somente leitura e endpoint de rascunho no portal.
 4. Conjunto de teste e medição (D5), com dois ou três modelos candidatos.
 5. Divulgar com o modelo escolhido.

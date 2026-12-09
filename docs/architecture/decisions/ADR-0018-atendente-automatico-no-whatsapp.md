@@ -217,7 +217,7 @@ amostragem.
 1. Onde roda o modelo do lado público: proposto na ADR-0019 (VM de
    agentes na rede do LexPubli, modelo local em CPU, API externa só como
    exceção medida para o Atender, fase zero sem modelo; D2 a D6).
-2. Número na API oficial do WhatsApp Business e n8n na VM de agentes
+2. Número na API oficial do WhatsApp Business e n8n na VM de canais
    (ADR-0019 D2). O número é o **chip próprio do projeto** comprado em
    02/12/2026 e já ativado com DDD 79, exclusivo do LexPubli, sem uso
    pessoal nem de outro projeto. Segue a ordem do backlog (02/12):

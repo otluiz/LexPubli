@@ -920,10 +920,12 @@
 ** TODO [#A] ADR-0019: agentes do lado público e o modelo :ALINHAR_LexLearn:
    PROPOSTO em 03/12.
    docs/architecture/decisions/ADR-0019-agentes-do-lado-publico.md
-   Regra "cada agente no seu perímetro"; VM de agentes na rede do LexPubli;
+   Regra "cada agente no seu perímetro"; VMs de canais (n8n) e de modelo na
+   rede do LexPubli (D2 revisada em 09/12);
    modelo local em CPU; API externa só para o Atender, se a medição reprovar.
    - [ ] Aceite
-   - [ ] Alinhar com a ADR-0014_LL o espaço da VM de agentes no gpu01
+   - [ ] Alinhar com a ADR-0014_LL o espaço das duas VMs no gpu01 (10 vCPU e
+         20 GiB iniciais)
    - [ ] Conjunto de 50 perguntas e medição (D5)
 
 ** TODO [#B] Portal mostra "provas disponíveis" via LexCorpus :ALINHAR_LexCorpus:
