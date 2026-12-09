@@ -610,8 +610,9 @@
          Evolution API, whatsapp-web.js): viola os termos e arrisca o
          banimento do número
      - [X] Chip comprado (02/12): Vivo pré-pago, linha no CPF do Othon
-     - [ ] Ativar com DDD 79 (Sergipe), de lá mesmo, onde ele passa 4 dias
-           por semana; receber o SMS de verificação do WhatsApp
+     - [X] Ativar com DDD 79 (Sergipe), de lá mesmo, onde ele passa 4 dias
+           por semana (ativo em 09/12)
+     - [ ] Receber o SMS de verificação do WhatsApp
      - [ ] Recarga periódica (linha pré-paga sem recarga é suspensa e depois
            cancelada; perder o número = perder a conta e os canais)
      - [ ] WhatsApp Business no chip, com verificação em duas etapas (PIN)
@@ -911,7 +912,7 @@
    docs/architecture/decisions/ADR-0018-atendente-automatico-no-whatsapp.md
    n8n + modelo pronto + dados públicos do LexPubli; API oficial; dúvida
    jurídica sempre com uma pessoa; não lê o LexLearn nem a lista de leads.
-   - [ ] Decidir onde roda o modelo do lado público (junto com o "Divulgar")
+   - [ ] Onde roda o modelo do lado público: proposto na ADR-0019 (aceite pendente)
    - [ ] Número na API oficial do WhatsApp Business
    - [ ] Endpoint somente leitura dos dados públicos
    - [ ] Só depois: ligar LEXPUBLI_CAPTURA_TELEFONE (SPEC-0002 D10)
