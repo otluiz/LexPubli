@@ -11,6 +11,10 @@
 - Revisado: 2026-12-03 (renumerada para 0018; o atendente fica do lado do
   LexPubli e não lê o LexLearn, como no desenho da suíte; dúvida jurídica
   sempre com uma pessoa; o modelo não é o Ollama do gpu01)
+- Revisado: 2026-12-08 (o número do projeto será um chip novo, exclusivo
+  do LexPubli; ver passo 2 da ordem de implementação)
+- Revisado: 2026-12-08 (D9: base de perguntas e respostas que cresce com
+  revisão humana; o atendente se especializa pela base, não pelo modelo)
 - Autor: Prof. Othon Luiz
 - Módulo: LexStudy (ADR-0011: módulo do LexPubli)
 - Relacionados: ADR-0002 (fonte oficial), ADR-0005 (fronteira com o
@@ -129,6 +133,39 @@ continuam com o atendente do LexPubli, porque os dados são públicos.
 Nada de Evolution API, Baileys ou outra conexão não oficial. O número pode
 ser banido no meio de uma campanha, e com ele se vai a lista inteira.
 
+### D9: Base de perguntas que cresce com revisão humana
+
+O atendente se especializa pela **base**, não pelo modelo. Ao lado dos
+dados de concurso (D3), o RAG consulta uma **base de perguntas e respostas
+aprovadas** sobre o produto: como funciona a vitrine, o que cada degrau
+entrega, como entrar na lista de espera, perguntas frequentes.
+
+O ciclo de aprendizado:
+
+1. **Base inicial.** Antes de ligar o atendente, monta-se a base com as
+   perguntas que já se sabe que virão.
+2. **Registro.** Cada conversa fica registrada: pergunta, resposta dada,
+   se houve passagem para uma pessoa (D4) e o que ela respondeu.
+3. **Revisão.** Uma pessoa revisa as conversas periodicamente. Resposta
+   boa vira entrada aprovada; resposta ruim é corrigida antes de entrar.
+   Nada entra na base sem aprovação humana.
+4. **Período de treino.** No primeiro mês, a revisão é frequente e o
+   atendente passa para uma pessoa com mais facilidade. Depois, a revisão
+   fica por amostragem (ver Riscos).
+
+Limites:
+
+- **A base não guarda dado de concurso.** Prazo, data, vaga e valor vêm
+  sempre do banco, com link oficial (D3). Uma resposta aprovada que cite
+  concurso guarda a forma da resposta, não o dado.
+- **Resposta jurídica não vira entrada**, mesmo que uma pessoa a tenha
+  dado (D4): a próxima pergunta parecida continua indo para uma pessoa.
+- **O registro não guarda o telefone.** As conversas entram na base sem
+  identificar quem perguntou (D7, SPEC-0002 D10).
+- **Sem fine-tuning.** Continua valendo a D1: os pesos do modelo não
+  mudam. Por isso a base funciona igual com modelo local ou por API, e
+  trocar de modelo não perde o que foi aprendido.
+
 ## Fluxo
 
 ```mermaid
@@ -136,13 +173,16 @@ flowchart LR
   subgraph PUB["Lado público (LexPubli)"]
     M([Mensagem no WhatsApp<br/>API oficial · D8]) --> N[n8n]
     N --> Q{Assunto?<br/>D2}
-    Q -- concurso, vitrine, lista de espera --> R[Consulta o endpoint<br/>somente leitura · D5]
+    Q -- concurso, vitrine, lista de espera --> R[Consulta o endpoint<br/>somente leitura · D5<br/>e a base aprovada · D9]
     R --> A{Achou?<br/>D3}
     A -- sim --> L[Modelo redige<br/>com o link oficial · D1]
     L --> OK([Resposta ao candidato])
     A -- não --> P
     Q -- jurídico, preço, pagamento,<br/>reclamação, pede pessoa --> P[Passa para uma pessoa · D4]
     Q -- fora do produto --> F([Resposta curta:<br/>não cobre o assunto])
+    OK --> REG[(Registro sem telefone · D9)]
+    P --> REG
+    REG --> REV[Revisão humana] --> BASE[(Base aprovada)]
   end
   subgraph LL["Lado do LexLearn"]
     S([Suporte ao aluno<br/>ADR própria _LL])
@@ -155,21 +195,36 @@ flowchart LR
 
 **Positivas.** O atendimento escala sem uma pessoa no telefone o dia todo.
 As respostas seguem a mesma regra de credibilidade do portal. O atendente
-não abre nenhum caminho novo entre o lado público e o LexLearn.
+não abre nenhum caminho novo entre o lado público e o LexLearn. Ele melhora
+com o uso sem treinar modelo, e o que aprende não depende do modelo
+escolhido (D9).
 
 **Negativas.** Custo da API oficial do WhatsApp e do modelo por conversa.
 Uma peça nova para operar (n8n, número, modelos de mensagem). O aluno com
 problema de conta é mandado para outro lugar, em vez de ser resolvido ali.
+A revisão da base (D9) é trabalho humano recorrente, maior no primeiro mês.
 
 **Riscos.** O atendente inventa um prazo ou promete o que o degrau não
-entrega. Mitigação: D3 (só do banco, com link), D2 (escopo fechado) e
-revisão de conversas por amostragem.
+entrega. Mitigação: D3 (só do banco, com link), D2 (escopo fechado), D9
+(só entra na base o que foi aprovado) e revisão de conversas por
+amostragem.
 
 ## Ordem de implementação
 
 1. Decidir onde roda o modelo do lado público (junto com o "Divulgar").
 2. Número na API oficial do WhatsApp Business e n8n fora do núcleo.
+   O número é um **chip novo, exclusivo do LexPubli** (decidido em
+   08/12/2026), sem uso pessoal nem de outro projeto:
+   - não ativar o WhatsApp nem o WhatsApp Business no aplicativo com esse
+     chip; o número entra limpo no cadastro da API oficial;
+   - o chip serve para a verificação (SMS ou ligação) e para recuperar a
+     conta; o atendimento corre pela API e pelo n8n, não pelo aparelho;
+   - manter a linha ativa (recarga ou plano), para a operadora não
+     reciclar o número;
+   - o número em si não fica registrado neste documento.
 3. Endpoint somente leitura do LexPubli com os dados públicos (D5).
-4. Pré-venda com RAG, link oficial e passagem para uma pessoa.
-5. Ligar a caixa do WhatsApp da SPEC-0002 (`LEXPUBLI_CAPTURA_TELEFONE`)
-   só quando os passos 2 a 4 estiverem no ar (SPEC-0002 D10).
+4. Base inicial de perguntas e respostas (D9, passo 1).
+5. Pré-venda com RAG, link oficial, passagem para uma pessoa e registro
+   das conversas para revisão (D9).
+6. Ligar a caixa do WhatsApp da SPEC-0002 (`LEXPUBLI_CAPTURA_TELEFONE`)
+   só quando os passos 2 a 5 estiverem no ar (SPEC-0002 D10).
