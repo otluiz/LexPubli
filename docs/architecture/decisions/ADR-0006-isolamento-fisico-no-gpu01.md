@@ -5,7 +5,7 @@
 
 # ADR-0006: Isolamento físico do LexPubli no gpu01 (até o lançamento)
 
-- Status: **Proposto**
+- Status: **Aceito** em 2026-12-08, em duas fases (ver a nota de implantação no fim)
 - Data: 2026-10-13
 - Autor: Prof. Othon Luiz
 - Relacionados: ADR-0001 (plataforma; hospedagem em aberto), ADR-0003
@@ -231,3 +231,21 @@ quando o backup for implementado.
    E passar em: E2E aprovação → LexCorpus (via AMQPS) → resposta, e pull
    de um edital.
 6. **ADR-0003:** nota de revisão do §5 (pull no lugar do mount).
+
+## Nota de implantação: fase 1 (2026-12-08)
+
+O dono do produto aceitou este ADR em 08/12 e decidiu mudar o LexPubli para
+a VM sem esperar o NVMe. O que vale desde então:
+
+| Item | Fase 1 (no ar desde 08/12) | Fase 2 (o que este ADR pede) |
+|---|---|---|
+| §1 VM | `lexpubli`, 4 vCPU, 8 GiB, `172.16.20.10`, todo o compose do LexPubli e o cron dele | igual |
+| §2 Disco | arquivo `qcow2` de 80 GB no NVMe do host, sem LUKS | NVMe próprio em passthrough, com LUKS; o `qcow2` é copiado para ele com a VM desligada |
+| §3 Rede | rede `lexpubli` do libvirt (bridge `virbr-lp`, NAT do host); a VM não alcança redes privadas (`@privadas` com drop) | VLAN 20 no MikroTik, porta dedicada |
+| §4 Túnel | fechado | `cloudflared` de dentro da VM, depois da SPEC-0005 |
+| §6 Broker com TLS | sem TLS; o consumidor do LexCorpus segue desligado, e a VM `coleta` não alcança a `virbr-lp` | AMQPS, com uma regra só para a 5672 |
+| §7 Backups | o backup do gpu01 ainda procura o contêiner no host, e o banco da VM fica sem cópia até ele virar pull por SSH | pull por SSH |
+
+O stack do host ficou parado (`stop`), com o cron comentado (`#MOVIDO-VM`),
+como volta possível até 15/12. Os testes de fronteira da Implantação, item 5,
+ainda não foram rodados na fase 1.
