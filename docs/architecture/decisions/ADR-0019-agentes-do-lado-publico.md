@@ -80,7 +80,7 @@ isolada dela (ADR-0006 §3), em **duas VMs**:
 | O que roda | **n8n** (ADR-0018 D1), que orquestra o Atender e o Divulgar; depois, o Chatwoot (backlog, etapa 3, com ADR própria) | o **runtime do modelo** (D3) |
 | Exposição | recebe os webhooks da API oficial do WhatsApp e do Telegram pela Cloudflare (ADR-0020 D8), com conector `cloudflared` próprio, só de saída; sem porta aberta | nenhuma: só responde ao n8n |
 | Credenciais | token da API do WhatsApp, bot do Telegram | nenhuma |
-| Alcança | o endpoint somente leitura dos dados públicos (ADR-0018 D5), o endpoint que **só cria rascunho** no painel (Divulgar) e a porta do modelo | nada; não abre conexão para fora, salvo atualização |
+| Alcança | na rede: o endpoint somente leitura dos dados públicos (ADR-0018 D5), o endpoint que **só cria rascunho** no painel (Divulgar) e a porta do modelo; para fora: a Cloudflare e as APIs do WhatsApp e do Telegram, para enviar as respostas | nada; não abre conexão para fora, salvo atualização |
 | Recursos iniciais | 2 vCPU, 4 GiB | 8 vCPU, 16 GiB |
 
 - **Por que fora da VM do portal:** o modelo disputa CPU e memória, e a VM
@@ -98,9 +98,9 @@ isolada dela (ADR-0006 §3), em **duas VMs**:
   - o modelo troca ou reinicia sem derrubar os canais.
 - **Nenhuma das duas acessa o PostgreSQL do portal** nem alcança o lado do
   LexLearn. A regra de rede da ADR-0006 (conexão entre as redes só parte do
-  lado do LexLearn) continua igual. Dentro da rede do LexPubli, o firewall
-  deixa a VM de canais falar só com a porta do modelo e com os dois
-  endpoints do portal.
+  lado do LexLearn) continua igual. O firewall deixa a VM de canais falar,
+  na rede do LexPubli, só com a porta do modelo e com os dois endpoints do
+  portal; para fora, só com a Cloudflare e as APIs dos canais.
 - **Recursos:** os números da tabela são o começo, com limite de CPU no
   libvirt para não competir com o núcleo. O da VM de modelo sai da medição
   da D5. Somados (10 vCPU e 20 GiB, contra 6 vCPU e 12 GiB da proposta de
