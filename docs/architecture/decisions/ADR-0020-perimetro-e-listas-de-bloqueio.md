@@ -8,9 +8,12 @@
 
 - Status: **Proposto**
 - Data: 2026-12-07
+- Revisado: 2026-12-09 (D8: a proteção contra DDoS é a rede da Cloudflare,
+  e todo serviço público do LexPubli passa por ela)
 - Autor: Prof. Othon Luiz
 - Relacionados: ADR-0006 (túnel da Cloudflare), ADR-0011 (o tráfego do
   Google é a porta de entrada), ADR-0017 (o LexPubli não tem conta),
+  ADR-0018 (atendente no WhatsApp; o n8n recebe chamada de fora),
   SPEC-0002 (captura; limites; canais), SPEC-0005 (verificação de segurança;
   fases 4 e 6); no LexLearn, ADR-0007_LL (cadastro e autenticação)
 
@@ -139,6 +142,37 @@ O acesso de fora condicionado a plano ou autorização faz sentido no
 plano dado entra de qualquer país. Fica como proposta para aquela ADR, não
 decidida aqui.
 
+### D8: A proteção contra DDoS é a Cloudflare; todo serviço público passa por ela
+
+O LexPubli não tem scrubbing center próprio nem contratado. Esse papel é da
+**rede da Cloudflare**: o tráfego chega primeiro a ela, que absorve e filtra
+ataques volumétricos (camadas 3, 4 e 7) antes de o pedido seguir pelo túnel.
+No plano gratuito essa proteção vem sem limite de volume. As regras de D2
+cuidam do abuso de baixo volume (raspagem, captura); o DDoS fica com a
+borda.
+
+Isso só vale para o que passa pela Cloudflare. Por isso:
+
+- **Nenhum serviço do LexPubli recebe conexão direta da internet.** O
+  portal sai pelo túnel (ADR-0006 §4), o MikroTik não tem DNAT para a VLAN
+  20, e o IP de origem não é público. O painel e o `/webhooks/` continuam
+  fora do túnel (ADR-0006 §4).
+- **Todo serviço público novo entra pela Cloudflare**, por túnel ou por DNS
+  com proxy ligado, antes de ir ao ar. O primeiro caso é o **n8n do
+  atendente** (ADR-0018): a Meta chama o webhook dele de fora. Se o n8n
+  for um serviço gerenciado (n8n Cloud), a proteção é a do fornecedor, e
+  isso se registra na ADR-0018.
+- **Serviço que só sai não precisa de borda.** O envio de e-mail e as
+  chamadas às fontes partem da VM; não há porta para atacar.
+- **Sob ataque, a alavanca é a borda.** O modo "Estou sob ataque" da
+  Cloudflare (desafio para todo visitante) liga à mão e desliga quando
+  passar. Nunca se abre porta ou DNAT no MikroTik para contornar a
+  Cloudflare, nem em emergência: isso expõe a origem e anula a proteção
+  dali em diante.
+- **Se a Cloudflare ou o túnel caírem, o portal fica fora do ar.** É
+  aceito: o portal é informativo, e a fonte oficial de cada concurso
+  continua no ar. Não há caminho alternativo de publicação.
+
 ## Consequências
 
 **Positivas.** A borda corta o grosso do ruído (varreduras de fora, robôs
@@ -158,6 +192,12 @@ de domínios descartáveis erra às vezes, em ambos os sentidos.
 - **O concorrente determinado passa** com proxy residencial brasileiro.
   Isso é aceito: o que se evita é a cópia barata e em massa. O radar
   continua público de propósito.
+- **A Cloudflare é ponto único.** Fora do ar ela, fora do ar o portal (D8).
+  Aceito pelo porte do projeto; um segundo fornecedor de borda não se
+  justifica agora.
+- **Um serviço público sobe fora da borda** e fica exposto sem proteção
+  contra DDoS. Mitigação: D8 como condição para ir ao ar, e o nmap das
+  portas da casa (SPEC-0005, fase 4) refeito a cada serviço novo.
 
 ## Alternativas consideradas
 
