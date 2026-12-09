@@ -288,7 +288,7 @@ abrir ou aceitar com justificativa), **BAIXO** (registrar).
 | A-10 | 5b | `OPTIONS` anuncia PUT, PATCH e DELETE; os três dão 403 (CSRF) | BAIXO | Aceito: nenhuma view aceita esses métodos | 08/12 |
 | A-11 | 5b | ZAP "Bypassing 403" com `X-Original-URL` | — | Falso positivo: a resposta é idêntica com e sem o cabeçalho, também para `/painel/` | 08/12 |
 | A-12 | 5b | `csrftoken` sem HttpOnly; sem COEP e CORP | BAIXO | Aceito: padrão do Django, e o portal não roda JavaScript (`script-src 'none'`) | 08/12 |
-| A-13 | 8 | O dump do banco sai do gpu01 sem cifra para o `lexlearn-backup` | MÉDIO | Aberto: depende de o disco do nó ser cifrado | 08/12 |
+| A-13 | 8 | O dump do banco sai do gpu01 sem cifra para o `lexlearn-backup` | MÉDIO | Aceito para o teste fechado (ADR-0021 D4): o nó não tem LUKS, fica em casa, sem internet nem porta exposta. Cifrar o dump (`age`) antes da abertura pública | 09/12 |
 
 A rodada termina com a tabela preenchida e o commit testado registrado em
 `commit-testado.txt`.
