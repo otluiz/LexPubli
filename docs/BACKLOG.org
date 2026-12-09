@@ -348,8 +348,12 @@
 ** TODO [#A] ADR-0021: teste fechado atrás do Cloudflare Access
    ACEITO em 09/12. Convidados escolhidos veem o portal em lexpubli.com,
    com o Access na frente; opinião por Google Forms. Em ordem:
-   - [ ] Resend: conta, domínio lexpubli.com verificado, chave só de envio
-   - [ ] Envio de teste da VM para Gmail, Outlook e outro provedor
+   - [X] Resend (09/12): domínio lexpubli.com verificado em sa-east-1
+         (DKIM resend._domainkey, CNAMEs send e rsend, DNS only); chave só de
+         envio no .env da VM. Uma 1ª chave foi parar num TXT público por
+         engano e foi revogada
+   - [-] Envio de teste da VM (sendtestemail): Gmail na caixa de entrada,
+         SPF, DKIM e DMARC PASS (09/12). Faltam Outlook e outro provedor
    - [ ] Túnel da VM e aplicação do Access (lista de convidados)
    - [ ] SPEC-0005: fase 3 com HTTPS=1, fases 4 e 6 atrás do Access
    - [ ] .env da VM: BASE_URL https, HTTPS=1, e-mail, RESPONSAVEL,
