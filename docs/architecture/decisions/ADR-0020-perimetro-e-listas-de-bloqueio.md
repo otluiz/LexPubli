@@ -159,9 +159,8 @@ Isso só vale para o que passa pela Cloudflare. Por isso:
   fora do túnel (ADR-0006 §4).
 - **Todo serviço público novo entra pela Cloudflare**, por túnel ou por DNS
   com proxy ligado, antes de ir ao ar. O primeiro caso é o **n8n do
-  atendente** (ADR-0018): a Meta chama o webhook dele de fora. Se o n8n
-  for um serviço gerenciado (n8n Cloud), a proteção é a do fornecedor, e
-  isso se registra na ADR-0018.
+  atendente** (ADR-0018), que roda na VM de agentes (ADR-0019 D2): a Meta
+  chama o webhook dele de fora, e ele entra pelo mesmo túnel de saída.
 - **Serviço que só sai não precisa de borda.** O envio de e-mail e as
   chamadas às fontes partem da VM; não há porta para atacar.
 - **Sob ataque, a alavanca é a borda.** O modo "Estou sob ataque" da

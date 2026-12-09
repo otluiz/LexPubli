@@ -15,6 +15,9 @@
   do LexPubli; ver passo 2 da ordem de implementação)
 - Revisado: 2026-12-08 (D9: base de perguntas e respostas que cresce com
   revisão humana; o atendente se especializa pela base, não pelo modelo)
+- Revisado: 2026-12-09 (passo 2 corrigido: o chip é o de 02/12, já ativo
+  com DDD 79, e começa no aplicativo WhatsApp Business antes da API, como no
+  backlog; passo 1 aponta para a ADR-0019)
 - Autor: Prof. Othon Luiz
 - Módulo: LexStudy (ADR-0011: módulo do LexPubli)
 - Relacionados: ADR-0002 (fonte oficial), ADR-0005 (fronteira com o
@@ -211,16 +214,21 @@ amostragem.
 
 ## Ordem de implementação
 
-1. Decidir onde roda o modelo do lado público (junto com o "Divulgar").
-2. Número na API oficial do WhatsApp Business e n8n fora do núcleo.
-   O número é um **chip novo, exclusivo do LexPubli** (decidido em
-   08/12/2026), sem uso pessoal nem de outro projeto:
-   - não ativar o WhatsApp nem o WhatsApp Business no aplicativo com esse
-     chip; o número entra limpo no cadastro da API oficial;
-   - o chip serve para a verificação (SMS ou ligação) e para recuperar a
-     conta; o atendimento corre pela API e pelo n8n, não pelo aparelho;
-   - manter a linha ativa (recarga ou plano), para a operadora não
-     reciclar o número;
+1. Onde roda o modelo do lado público: proposto na ADR-0019 (VM de
+   agentes na rede do LexPubli, modelo local em CPU, API externa só como
+   exceção medida para o Atender, fase zero sem modelo; D2 a D6).
+2. Número na API oficial do WhatsApp Business e n8n na VM de agentes
+   (ADR-0019 D2). O número é o **chip próprio do projeto** comprado em
+   02/12/2026 e já ativado com DDD 79, exclusivo do LexPubli, sem uso
+   pessoal nem de outro projeto. Segue a ordem do backlog (02/12):
+   - **primeiro, no aplicativo WhatsApp Business** (gratuito), com
+     verificação em duas etapas, para os canais e o contato à mão;
+   - **depois, migra para a API oficial**, quando houver volume de
+     conversa (etapa 3 do backlog, com o Chatwoot); só então o atendente
+     desta ADR entra. A Meta permite levar um número do aplicativo para a
+     API;
+   - manter a linha ativa (recarga periódica), para a operadora não
+     suspender nem reciclar o número;
    - o número em si não fica registrado neste documento.
 3. Endpoint somente leitura do LexPubli com os dados públicos (D5).
 4. Base inicial de perguntas e respostas (D9, passo 1).
