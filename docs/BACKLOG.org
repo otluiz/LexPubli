@@ -101,7 +101,12 @@
    - [ ] Canal LexCorpus → broker na VM: a VM coleta (192.168.122.x) não
          alcança a rede virbr-lp (o libvirt recusa); precisa de regra só
          para a 5672 e de revisão do mapa da suíte
-   - [ ] Backup da VM: o lexlearn-backup copiava os volumes do host?
+   - [X] Backup da VM (08/12): o backup do gpu01 (timer do LexLearn) buscava
+         o banco no contêiner do host; agora busca por ssh na VM
+         (LEXPUBLI_SSH, LexLearn PR #90). Primeira cópia pela VM enviada e
+         promovida em 08/12 21:35. No caminho, o disco de /backup estava
+         fora desde 07/12 (LexLearn PR #91); os dumps do LexPubli ficaram
+         na aterrissagem e nada se perdeu
 ** FEITO [#A] Broker próprio do LexPubli (ADR-0005 §2a) :ALINHAR_LexCorpus:
    CLOSED: 2026-10-13
    - [X] rabbitmq 3.13.7 sempre no ar, vhost lexpubli, sem guest, volume e
