@@ -345,6 +345,25 @@
          título) fica de fora de propósito: liberar faria "Sefaz de São
          Paulo" virar a prefeitura. Rever se a medição mostrar perda
    - [ ] Anexo V do PLOA/LOA (anual)
+** TODO [#A] ADR-0021: teste fechado atrás do Cloudflare Access
+   ACEITO em 09/12. Convidados escolhidos veem o portal em lexpubli.com,
+   com o Access na frente; opinião por Google Forms. Em ordem:
+   - [X] Resend (09/12): domínio lexpubli.com verificado em sa-east-1
+         (DKIM resend._domainkey, CNAMEs send e rsend, DNS only); chave só de
+         envio no .env da VM. Uma 1ª chave foi parar num TXT público por
+         engano e foi revogada
+   - [-] Envio de teste da VM (sendtestemail): Gmail na caixa de entrada,
+         SPF, DKIM e DMARC PASS (09/12). Faltam Outlook e outro provedor
+   - [ ] Túnel da VM e aplicação do Access (lista de convidados)
+   - [ ] SPEC-0005: fase 3 com HTTPS=1, fases 4 e 6 atrás do Access
+   - [ ] .env da VM: BASE_URL https, HTTPS=1, e-mail, RESPONSAVEL,
+         CAPTURA_INTERESSE=1
+   - [X] Formulário de opinião criado em 09/12 (Google Forms do dono do
+         produto; o script em Arqs-diversos foi bloqueado pelo Google)
+   - [ ] Vincular a planilha de respostas e testar o envio do formulário
+   - [ ] Convites, com o aviso do D4 (dados no backup sem cifra)
+   - [ ] Antes da abertura pública: dump cifrado (SPEC-0005 A-13)
+
 ** TODO [#A] SPEC-0005: verificação de segurança antes de abrir o túnel
    RASCUNHO em 06/12.
    docs/architecture/specs/SPEC-0005-verificacao-de-seguranca-antes-de-abrir.md
@@ -354,8 +373,11 @@
    - [X] A-01: limite da captura com cache compartilhado (DatabaseCache);
          PR #38 no ar no gpu01 em 07/12, com o #39 (A-07)
    - [ ] Regra de limite por IP e Bot Fight Mode na Cloudflare (6.7, 6.8)
-   - [ ] VM: deixar só a chave do gpu01 no authorized_keys (hoje 4, vindas
-         do cloud-init, com celular e ecomp) e tirar o sudo sem senha
+   - [X] VM: uma chave só e sudo com senha (08/12)
+   - [-] Rodada 2 em 08/12 (b1ad36d): fases 1, 2, 3, 5b, 7 e 8 feitas, sem
+         ALTO; fronteira da VM toda bloqueada. Faltam: fase 3 de novo com
+         LEXPUBLI_HTTPS=1, fases 4, 5a e 6 com o túnel, e o A-13 (dump sem
+         cifra fora do gpu01)
    - [ ] Primeira rodada completa, tabela de achados preenchida
    - [ ] Nenhum ALTO aberto: só então o túnel fica público
 

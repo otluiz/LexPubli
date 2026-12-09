@@ -93,6 +93,12 @@ nenhum segredo no **histórico** do git, não só na versão atual.
 
 ### Fase 2: imagem e configuração dos containers (gpu01)
 
+Desde 08/12 o LexPubli roda na VM `lexpubli` (ADR-0006, fase 1): as fases 2, 3
+e 7 rodam nela (`ssh otluix@172.16.20.10` a partir do gpu01), com `</dev/null`
+em cada `docker compose exec` quando o script vai por `bash -s`. Na fase 7, os
+alvos são o gateway `172.16.20.1`, o gpu01 `172.16.10.40`, o backup, o
+MikroTik e a VM `coleta`.
+
 ```bash
 ssh lexlearn-gpu-malha 'docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
   aquasec/trivy:latest image --severity HIGH,CRITICAL --ignore-unfixed lexpubli-web' | tee "$RODADA/trivy-imagem.txt"
@@ -160,6 +166,12 @@ docker run --rm -v "$RODADA:/zap/wrk:rw" -t ghcr.io/zaproxy/zaproxy:stable \
 ```
 
 **5b. Ativo contra uma cópia local** (notebook), nunca contra a produção:
+
+> **Nota de 08/12:** o compose carrega sempre o `.env` (`env_file: .env`), e
+> `--env-file .env.pentest` só muda a interpolação do YAML: os containers
+> receberiam o `.env` do notebook. Rode numa cópia isolada (`git archive` para
+> uma pasta temporária, `.env` de teste nela, `docker compose -p
+> lexpubli-pentest`) e desfaça com `down -v` do projeto `lexpubli-pentest`.
 
 ```bash
 cd ~/Workspace/Lex/LexPubli
@@ -271,6 +283,12 @@ abrir ou aceitar com justificativa), **BAIXO** (registrar).
 | A-05 | 1 | bandit: `mark_safe` no JSON-LD (`templatetags/lexpubli.py:61`) e `urlopen` no `configurar_broker` | — | Falso positivo: o JSON-LD escapa `<`, `>` e `&` como o `json_script`; a URL do broker vem do `.env`, num comando de administrador | 07/12 |
 | A-06 | 2 | `trivy config`: o Dockerfile não tem `HEALTHCHECK` (DS-0026) | BAIXO | Aceito: o compose vigia o banco e o broker, e o `restart: unless-stopped` religa o portal se o processo cair | 07/12 |
 | A-07 | 2 | Trivy na imagem: 6 HIGH no `libpam` (CVE-2025-6020, Debian 12.15 da base) e 2 HIGH no `jaraco.context` e no `wheel` embutidos no `setuptools` da base | MÉDIO | **Corrigido**: `apt-get upgrade` e `setuptools`/`wheel` atualizados no Dockerfile; Trivy zerado na imagem nova | branch `fix/imagem-pam-setuptools`, 07/12 |
+| A-08 | 5b | CSP e Permissions-Policy ausentes nas respostas 404 de `/painel/` e `/webhooks/` pelo túnel | BAIXO | Aceito: são 404 sem conteúdo | 08/12 |
+| A-09 | 5b | `Access-Control-Allow-Origin: *` em `/static/` (WhiteNoise) | BAIXO | Aceito: CSS e fontes públicos, sem cookie nem credencial | 08/12 |
+| A-10 | 5b | `OPTIONS` anuncia PUT, PATCH e DELETE; os três dão 403 (CSRF) | BAIXO | Aceito: nenhuma view aceita esses métodos | 08/12 |
+| A-11 | 5b | ZAP "Bypassing 403" com `X-Original-URL` | — | Falso positivo: a resposta é idêntica com e sem o cabeçalho, também para `/painel/` | 08/12 |
+| A-12 | 5b | `csrftoken` sem HttpOnly; sem COEP e CORP | BAIXO | Aceito: padrão do Django, e o portal não roda JavaScript (`script-src 'none'`) | 08/12 |
+| A-13 | 8 | O dump do banco sai do gpu01 sem cifra para o `lexlearn-backup` | MÉDIO | Aceito para o teste fechado (ADR-0021 D4): o nó não tem LUKS, fica em casa, sem internet nem porta exposta. Cifrar o dump (`age`) antes da abertura pública | 09/12 |
 
 A rodada termina com a tabela preenchida e o commit testado registrado em
 `commit-testado.txt`.
@@ -309,3 +327,4 @@ A rodada termina com a tabela preenchida e o commit testado registrado em
 |---|---|
 | 2026-12-06 | Criada |
 | 2026-12-07 | Testes 6.10 a 6.17 do perímetro e das listas (ADR-0020) |
+| 2026-12-08 | Rodada 2 (commit `b1ad36d`): fases 1, 2, 3, 5b, 7 e 8 sem ALTO; A-08 a A-13; fases na VM |
