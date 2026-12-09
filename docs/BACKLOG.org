@@ -354,8 +354,11 @@
    - [X] A-01: limite da captura com cache compartilhado (DatabaseCache);
          PR #38 no ar no gpu01 em 07/12, com o #39 (A-07)
    - [ ] Regra de limite por IP e Bot Fight Mode na Cloudflare (6.7, 6.8)
-   - [ ] VM: deixar só a chave do gpu01 no authorized_keys (hoje 4, vindas
-         do cloud-init, com celular e ecomp) e tirar o sudo sem senha
+   - [X] VM: uma chave só e sudo com senha (08/12)
+   - [-] Rodada 2 em 08/12 (b1ad36d): fases 1, 2, 3, 5b, 7 e 8 feitas, sem
+         ALTO; fronteira da VM toda bloqueada. Faltam: fase 3 de novo com
+         LEXPUBLI_HTTPS=1, fases 4, 5a e 6 com o túnel, e o A-13 (dump sem
+         cifra fora do gpu01)
    - [ ] Primeira rodada completa, tabela de achados preenchida
    - [ ] Nenhum ALTO aberto: só então o túnel fica público
 
