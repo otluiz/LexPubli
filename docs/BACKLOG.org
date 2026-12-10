@@ -354,10 +354,19 @@
          engano e foi revogada
    - [-] Envio de teste da VM (sendtestemail): Gmail na caixa de entrada,
          SPF, DKIM e DMARC PASS (09/12). Faltam Outlook e outro provedor
-   - [ ] Túnel da VM e aplicação do Access (lista de convidados)
+   - [X] Túnel da VM e aplicação do Access (09/12): túnel lexpubli-vm, cloudflared
+         como serviço do systemd na VM; rotas Published application para
+         lexpubli.com e www, http://localhost:8190; Access com a política
+         Convidados (4 e-mails) e One-time PIN, equipe lexpubli.cloudflareaccess.com.
+         Testes: tudo dá 302 para o login do Access, inclusive /painel/ e
+         /webhooks/; http vira https; convidado entra, painel dá 404 por
+         dentro; e-mail de fora recusado; painel por SSH com login normal
    - [ ] SPEC-0005: fase 3 com HTTPS=1, fases 4 e 6 atrás do Access
-   - [ ] .env da VM: BASE_URL https, HTTPS=1, e-mail, RESPONSAVEL,
-         CAPTURA_INTERESSE=1
+   - [-] .env da VM: BASE_URL https, HTTPS=1, e-mail, RESPONSAVEL,
+         CAPTURA_INTERESSE=1. Feitos em 09/12: BASE_URL https, HTTPS=1 e
+         lexpubli.com/www em ALLOWED_HOSTS e CSRF_TRUSTED_ORIGINS (cópia
+         anterior em .env.bak-0912). Resto da época do host: o nome
+         lexlearn-gpu01.tailc6dc27.ts.net nessas duas listas, a limpar
    - [X] Formulário de opinião criado em 09/12 (Google Forms do dono do
          produto; o script em Arqs-diversos foi bloqueado pelo Google)
    - [ ] Vincular a planilha de respostas e testar o envio do formulário
@@ -405,10 +414,11 @@
           com sudo) -> vm_detalhes.txt; mais o acesso ssh e se há Docker nela
    4. [X] Roteiro da mudança do LexPubli do host para a VM (feito em 08/12): cópia, teste na VM,
           volta possível, e o LexCorpus falando com o broker de lá
-   5. [ ] Conta no Resend e os registros DNS dele (a Cloudflare já recebe e
+   5. [X] Conta no Resend e os registros DNS dele (a Cloudflare já recebe e
           encaminha contato@ e othonluiz@; DMARC em p=none).
           Conferir: ~/Workspace/Lex/conferir_dns.sh
-   6. [ ] Túnel da Cloudflare a partir da VM, só depois do item 4
+   6. [X] Túnel da Cloudflare a partir da VM, só depois do item 4 (09/12;
+          detalhes no item da ADR-0021)
    7. [X] Cron: coletar_pncp, processar_pistas, publicar_novidades e
           avisar_interessados (os prazos da política dependem deste);
           publicar_novidades às 04:20 desde 08/12, sem token não posta
