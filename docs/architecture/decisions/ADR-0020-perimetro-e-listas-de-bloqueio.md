@@ -15,7 +15,8 @@
   Google é a porta de entrada), ADR-0017 (o LexPubli não tem conta),
   ADR-0018 (atendente no WhatsApp; o n8n recebe chamada de fora),
   SPEC-0002 (captura; limites; canais), SPEC-0005 (verificação de segurança;
-  fases 4 e 6); no LexLearn, ADR-0007_LL (cadastro e autenticação)
+  fases 4 e 6); no LexLearn, o ADR de cadastro e login, ainda não
+  escrito (a ADR-0007 de lá trata da ingestão)
 
 ## Contexto
 
@@ -138,7 +139,7 @@ No LexPubli não há conta para autorizar. A "autorização" de quem lê de fora
 é passar no desafio, e o pedido de aviso de fora não existe (R2).
 
 O acesso de fora condicionado a plano ou autorização faz sentido no
-**LexLearn**, que terá login (ADR-0007_LL): um aluno autenticado de um
+**LexLearn**, que terá login (ADR ainda não escrito): um aluno autenticado de um
 plano dado entra de qualquer país. Fica como proposta para aquela ADR, não
 decidida aqui.
 
