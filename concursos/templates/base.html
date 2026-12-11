@@ -14,7 +14,7 @@
 </head>
 <body>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
-  <header class="topo">
+  <header class="topo" id="topo">
     <a class="marca" href="/"><span class="marca-sinal" aria-hidden="true"></span>LexPubli</a>
     <span class="lema">Concursos públicos, antes do edital</span>
     <nav class="navegacao" aria-label="Principal">
@@ -29,5 +29,6 @@
     <p>Receba as novidades: {% for nome, url in CANAIS %}<a href="{{ url }}" target="_blank" rel="noopener">{{ nome }}<span class="so-leitor"> (abre em nova aba)</span></a> · {% endfor %}<a href="{% url 'novidades' %}">RSS</a></p>
     <p><a href="{% url 'privacidade' %}">Política de privacidade</a></p>
   </footer>
+  <a class="ao-topo" href="#topo" aria-label="Voltar ao topo"><span aria-hidden="true">↑</span></a>
 </body>
 </html>

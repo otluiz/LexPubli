@@ -456,8 +456,26 @@ article h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); margin: 20px 0 10px; }
 
 /* ---- rodapé ------------------------------------------------------------ */
 .rodape {
-  max-width: var(--larg); margin: 48px auto 0; padding: 22px 20px 40px;
+  max-width: var(--larg); margin: 48px auto 0; padding: 22px 20px 88px;
   border-top: 1px solid var(--borda); color: var(--suave); font-size: .9rem;
+}
+
+/* ---- voltar ao topo -------------------------------------------------- */
+/* Fixo no canto, para o celular, onde a página vira uma coluna longa. Sem
+   JavaScript (a CSP é script-src 'none'): é um link para #topo. Onde o
+   navegador tem animação ligada à rolagem, ele só aparece depois de rolar;
+   nos outros, e com movimento reduzido, fica sempre visível. */
+.ao-topo {
+  position: fixed; right: 16px; bottom: 16px; z-index: 10;
+  width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--noite); color: #fff; font-size: 1.4rem; text-decoration: none;
+  border: 1px solid var(--sinal); box-shadow: var(--sombra);
+}
+.ao-topo:hover { text-decoration: none; background: var(--noite-2); }
+@supports (animation-timeline: scroll()) {
+  .ao-topo { animation: ao-topo-surge linear both; animation-timeline: scroll(); animation-range: 0 400px; }
+  @keyframes ao-topo-surge { from { opacity: 0; visibility: hidden; } to { opacity: 1; visibility: visible; } }
 }
 
 /* ---- responsivo -------------------------------------------------------- */
