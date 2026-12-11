@@ -7,9 +7,12 @@
 
 - Status: **Aceito**
 - Data: 2026-12-09
+- Revisado: 2026-12-11 (D5: verificação de cada rodada, sessão de 24 h e
+  Revoke ao fim)
 - Autor: Prof. Othon Luiz
 - Relacionados: ADR-0006 (túnel de dentro da VM), ADR-0020 (perímetro da
-  abertura pública), SPEC-0002 (captura), SPEC-0005 (verificação)
+  abertura pública), SPEC-0002 (captura), SPEC-0005 (verificação); no
+  LexLearn, ADR-0017 (o mesmo desenho para `lexlearn.lexpubli.com`)
 
 ## Contexto
 
@@ -47,6 +50,24 @@ dado novo no banco do LexPubli.
 Os e-mails dos convidados entram no banco e, portanto, no dump do backup,
 que ainda não é cifrado (SPEC-0005 A-13). Aceito para um grupo pequeno, que
 é avisado no convite. Antes da abertura pública, o dump passa a ser cifrado.
+
+### D5: Sessão, verificação e fim de rodada
+
+A aplicação do Access tem sessão de 24 h. Uma rodada de teste só começa
+depois que estes testes passam, e termina com **Revoke** nas sessões da
+aplicação: tirar um e-mail da política não derruba a sessão que ele já tem.
+
+| Teste | Como | Resultado esperado |
+|---|---|---|
+| Acesso anônimo | `lexpubli.com` e `www.lexpubli.com` numa aba anônima | Tela de login do Access |
+| E-mail fora da lista | Pedir o código com um e-mail não convidado | O código não chega |
+| Origem fechada | `curl -m 5` no IP público da casa, em `http` e `https`, de uma rede de fora | Timeout ou conexão recusada |
+| Interno fechado | `/painel/` e `/webhooks/` pelo túnel | 404 |
+| Logs | Zero Trust → Logs → Access | Os acessos permitidos e os bloqueados aparecem |
+
+A origem fechada depende também do roteador: o `lexlearn-gw` tem, no
+script versionado, um DNAT de 80/443 para o `gpu01` (LexLearn ADR-0010 D6),
+que a LexLearn ADR-0017 tira.
 
 ## Consequências
 
